@@ -44,6 +44,22 @@ public sealed class LocalizationTests : IDisposable
         Assert.Equal(L.English, L.Language);
         L.Use("es", new CultureInfo("en-US")); // la preferencia manda
         Assert.Equal(L.Spanish, L.Language);
+        L.Use("", new CultureInfo("ja-JP"));
+        Assert.Equal(L.Japanese, L.Language);
+        L.Use("ja", new CultureInfo("es-ES"));
+        Assert.Equal(L.Japanese, L.Language);
+        L.Use("xx", new CultureInfo("ja-JP")); // preferencia desconocida: la del sistema
+        Assert.Equal(L.Japanese, L.Language);
+    }
+
+    [Fact]
+    public void Japanese_translates_with_values()
+    {
+        L.Use(L.Japanese);
+        var juegos = 3;
+        Assert.Equal("ライブラリ", L.T("Biblioteca"));
+        Assert.Equal("3 本のゲーム", L.T($"{juegos} juegos"));
+        Assert.Equal("texto sin traducir", L.T("texto sin traducir"));
     }
 
     [Fact]
@@ -58,15 +74,20 @@ public sealed class LocalizationTests : IDisposable
         Assert.Equal("2026-12-19 · 2", L.T($"{when:yyyy-MM-dd} · {count}"));
     }
 
-    [Fact]
-    public void Every_text_in_the_code_has_an_English_translation_with_the_same_placeholders()
+    [Theory]
+    [InlineData(L.English)]
+    [InlineData(L.Japanese)]
+    public void Every_text_in_the_code_has_a_translation_with_the_same_placeholders(string language)
     {
         var keys = SourceKeys();
         Assert.True(keys.Count > 250, $"Solo se han encontrado {keys.Count} textos: ¿ha cambiado la forma de marcarlos?");
 
-        var catalog = L.Catalog;
+        var catalog = L.CatalogFor(language);
         var missing = keys.Where(k => !catalog.ContainsKey(k.Key)).Select(k => $"{k.Value}: {k.Key}").ToList();
-        Assert.True(missing.Count == 0, "Textos sin traducir en Localization/en.json:\n" + string.Join("\n", missing));
+        Assert.True(missing.Count == 0, $"Textos sin traducir en Localization/{language}.json:\n" + string.Join("\n", missing));
+
+        var empty = catalog.Where(p => string.IsNullOrWhiteSpace(p.Value)).Select(p => p.Key).ToList();
+        Assert.True(empty.Count == 0, "Traducciones vacías:\n" + string.Join("\n", empty));
 
         var unused = catalog.Keys.Where(k => !keys.ContainsKey(k)).ToList();
         Assert.True(unused.Count == 0, "Traducciones que ya no se usan:\n" + string.Join("\n", unused));

@@ -4,6 +4,8 @@ namespace CloudSave.Core.Configuration;
 /// Rutas de la aplicación, independientes del sistema operativo.
 /// Linux:   ~/.config/CloudSave, ~/.local/share/CloudSave, ~/.cache/CloudSave
 /// Windows: %APPDATA%\CloudSave, %LOCALAPPDATA%\CloudSave, %LOCALAPPDATA%\CloudSave\cache
+/// macOS:   ~/Library/Application Support/CloudSave (configuración y datos: sus archivos no
+///          coinciden de nombre), ~/.cache/CloudSave
 /// </summary>
 public static class AppPaths
 {

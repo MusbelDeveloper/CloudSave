@@ -12,6 +12,9 @@ namespace CloudSave.Core.Sync;
 public static class SharedSavePaths
 {
     private const string PathsKey = "savePaths";
+    private const string FilterKey = "fileFilter";
+    private const string PlatformKey = "platform";
+    private const string ManualKey = "manual";
 
     /// <summary>Clave del sistema actual en el JSON.</summary>
     public static string CurrentOs =>
@@ -53,6 +56,34 @@ public static class SharedSavePaths
         if (root[PathsKey] is not JsonObject paths)
             root[PathsKey] = paths = new JsonObject();
         paths[os ?? CurrentOs] = path;
+        return root.ToJsonString();
+    }
+
+    /// <summary>
+    /// Filtro de archivos, plataforma y modo manual guardados en la descripción. El filtro es
+    /// igual en todos los sistemas (rutas relativas): otro PC lo necesita para no vaciar el
+    /// resto de la carpeta del emulador al descargar.
+    /// </summary>
+    public static (string? FileFilter, string? Platform, bool Manual) ReadOptions(string? description)
+    {
+        var node = Parse(description);
+        static string? Text(JsonNode? n) => n is JsonValue v && v.TryGetValue<string>(out var s) && s.Length > 0 ? s : null;
+        var manual = node?[ManualKey] is JsonValue m && m.TryGetValue<bool>(out var b) && b;
+        return (Text(node?[FilterKey]), Text(node?[PlatformKey]), manual);
+    }
+
+    /// <summary>Descripción con el filtro, la plataforma y el modo puestos (o quitados si son null/false).</summary>
+    public static string WriteOptions(string? description, string? fileFilter, string? platform, bool manual)
+    {
+        var root = Parse(description) ?? new JsonObject();
+        void Set(string key, JsonNode? value)
+        {
+            if (value == null) root.Remove(key);
+            else root[key] = value;
+        }
+        Set(FilterKey, string.IsNullOrEmpty(fileFilter) ? null : JsonValue.Create(fileFilter));
+        Set(PlatformKey, string.IsNullOrEmpty(platform) ? null : JsonValue.Create(platform));
+        Set(ManualKey, manual ? JsonValue.Create(true) : null);
         return root.ToJsonString();
     }
 

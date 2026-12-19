@@ -9,6 +9,13 @@ namespace CloudSave.Core.Services;
 /// <summary>Juego sugerido por IGDB al escribir el nombre.</summary>
 public sealed record GameSuggestion(string Name, int? Year, string? ImageId);
 
+/// <summary>Cuánto se tarda en terminar un juego según los jugadores de IGDB.</summary>
+public sealed record TimeToBeat(TimeSpan? Hastily, TimeSpan? Normally, TimeSpan? Completely)
+{
+    /// <summary>La mejor estimación para «terminarlo»: la normal, o la que haya.</summary>
+    public TimeSpan? Main => Normally ?? Hastily ?? Completely;
+}
+
 /// <summary>
 /// Busca la portada de un juego en IGDB y la guarda en caché en disco
 /// (~/.cache/CloudSave/covers) para no repetir la búsqueda en cada arranque.
@@ -32,7 +39,14 @@ public sealed class CoverService
     /// Devuelve la ruta local de la portada, o null si no se encuentra el juego,
     /// no tiene portada o IGDB no está configurado. Nunca lanza por "no encontrado".
     /// </summary>
-    public async Task<string?> GetCoverPathAsync(string gameName, CancellationToken ct = default)
+    public Task<string?> GetCoverPathAsync(string gameName, CancellationToken ct = default) =>
+        GetCoverPathAsync(gameName, null, ct);
+
+    /// <summary>
+    /// Como <see cref="GetCoverPathAsync(string, CancellationToken)"/>, buscando primero entre los
+    /// juegos de esas plataformas de IGDB (juegos de emulador: «Tales of the Abyss» de PS2, no el remake de 3DS).
+    /// </summary>
+    public async Task<string?> GetCoverPathAsync(string gameName, IReadOnlyList<int>? platforms, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(gameName)) return null;
 
@@ -40,12 +54,54 @@ public sealed class CoverService
         if (File.Exists(cacheFile)) return cacheFile;
         if (!IsConfigured) return null;
 
-        var games = await Client().QueryAsync<Game>(IGDBClient.Endpoints.Games,
-            query: $"search \"{Escape(gameName)}\"; fields id,name,cover.image_id; limit 10;").ConfigureAwait(false);
-
-        var imageId = PickCover(gameName, games?.Select(g => ((string?)g.Name, g.Cover?.Value?.ImageId)) ?? []);
+        var games = await SearchGamesAsync(gameName, platforms, "id,name,cover.image_id").ConfigureAwait(false);
+        var imageId = PickCover(gameName, games.Select(g => ((string?)g.Name, g.Cover?.Value?.ImageId)));
         if (imageId == null) return null;
         return await SaveCoverAsync(gameName, imageId, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>Busca por nombre; con plataformas, primero entre las suyas y, si no hay nada, en todas.</summary>
+    private async Task<Game[]> SearchGamesAsync(string gameName, IReadOnlyList<int>? platforms, string fields)
+    {
+        var safe = Escape(gameName);
+        var valid = platforms?.Where(p => p > 0).Distinct().Take(16).ToList() ?? [];
+        if (valid.Count > 0)
+        {
+            var list = string.Join(',', valid);
+            var onPlatform = await Client().QueryAsync<Game>(IGDBClient.Endpoints.Games,
+                query: $"search \"{safe}\"; fields {fields}; where platforms = ({list}); limit 10;").ConfigureAwait(false);
+            if (onPlatform is { Length: > 0 }) return onPlatform;
+        }
+        return await Client().QueryAsync<Game>(IGDBClient.Endpoints.Games,
+            query: $"search \"{safe}\"; fields {fields}; limit 10;").ConfigureAwait(false) ?? [];
+    }
+
+    /// <summary>
+    /// Cuánto se tarda en terminar el juego (datos de los jugadores de IGDB), o null si IGDB no
+    /// está configurado, no encuentra el juego o no tiene datos. Nunca lanza por errores de red.
+    /// </summary>
+    public async Task<TimeToBeat?> GetTimeToBeatAsync(string gameName, IReadOnlyList<int>? platforms, CancellationToken ct = default)
+    {
+        if (!IsConfigured || string.IsNullOrWhiteSpace(gameName)) return null;
+        try
+        {
+            var games = await SearchGamesAsync(gameName, platforms, "id,name").ConfigureAwait(false);
+            var wanted = Normalize(gameName);
+            var game = games.FirstOrDefault(g => Normalize(g.Name) == wanted) ?? games.FirstOrDefault();
+            if (game?.Id is not { } id) return null;
+            ct.ThrowIfCancellationRequested();
+            var times = await Client().QueryAsync<GameTimeToBeat>(IGDBClient.Endpoints.GameTimeToBeats,
+                query: $"fields hastily,normally,completely; where game_id = {id};").ConfigureAwait(false);
+            var t = times?.FirstOrDefault();
+            if (t == null) return null;
+            static TimeSpan? Span(int? seconds) => seconds is > 0 ? TimeSpan.FromSeconds(seconds.Value) : null;
+            var result = new TimeToBeat(Span(t.Hastily), Span(t.Normally), Span(t.Completely));
+            return result.Main == null ? null : result;
+        }
+        catch (Exception) when (!ct.IsCancellationRequested)
+        {
+            return null;
+        }
     }
 
     /// <summary>

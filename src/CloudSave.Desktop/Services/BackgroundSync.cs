@@ -12,6 +12,7 @@ namespace CloudSave.Desktop.Services;
 ///  - Linux con systemd: servicio de usuario (~/.config/systemd/user/cloudsave.service)
 ///  - Linux sin systemd: autoarranque del escritorio (~/.config/autostart)
 ///  - Windows: clave Run del usuario (sin permisos de administrador)
+///  - macOS: agente de launchd del usuario (~/Library/LaunchAgents)
 /// </summary>
 public abstract class BackgroundSync
 {
@@ -20,6 +21,7 @@ public abstract class BackgroundSync
         if (OperatingSystem.IsWindows()) return new WindowsBackgroundSync();
         if (OperatingSystem.IsLinux())
             return SystemdBackgroundSync.IsAvailable ? new SystemdBackgroundSync() : new XdgBackgroundSync();
+        if (OperatingSystem.IsMacOS()) return new LaunchdBackgroundSync();
         return new UnsupportedBackgroundSync();
     }
 
@@ -274,6 +276,56 @@ public sealed class XdgBackgroundSync : LoginItemBackgroundSync
     }
 
     protected override void Remove() => File.Delete(EntryFile);
+}
+
+/// <summary>macOS: agente de launchd del usuario.</summary>
+public sealed class LaunchdBackgroundSync : BackgroundSync
+{
+    private static string AgentFile => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+        "Library", "LaunchAgents", LaunchAgent.Label + ".plist");
+
+    private static string Domain => $"gui/{GetUid()}";
+
+    [System.Runtime.InteropServices.DllImport("libc", EntryPoint = "getuid")]
+    private static extern uint GetUid();
+
+    public override bool IsEnabled => File.Exists(AgentFile);
+    public override string LogHint => WorkerHost.LogFile;
+
+    private static string CurrentAgent()
+    {
+        var (file, args, root) = WorkerCommand();
+        return LaunchAgent.Build(file, args, root);
+    }
+
+    public override async Task EnableAsync()
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(AgentFile)!);
+        await File.WriteAllTextAsync(AgentFile, CurrentAgent());
+        WorkerHost.Stop(); // si había uno arrancado a mano, lo sustituye el de launchd
+        try { await RunAsync("launchctl", "bootout", $"{Domain}/{LaunchAgent.Label}"); }
+        catch (CloudSaveException) { /* no estaba cargado */ }
+        await RunAsync("launchctl", "bootstrap", Domain, AgentFile);
+    }
+
+    public override async Task DisableAsync()
+    {
+        if (!File.Exists(AgentFile)) return;
+        try { await RunAsync("launchctl", "bootout", $"{Domain}/{LaunchAgent.Label}"); }
+        catch (CloudSaveException) { /* no estaba cargado */ }
+        finally { File.Delete(AgentFile); }
+    }
+
+    public override Task RestartAsync() =>
+        IsEnabled ? RunAsync("launchctl", "kickstart", "-k", $"{Domain}/{LaunchAgent.Label}") : Task.CompletedTask;
+
+    public override async Task RefreshAsync()
+    {
+        if (!IsEnabled) return;
+        var wanted = CurrentAgent();
+        if (await File.ReadAllTextAsync(AgentFile) == wanted) return;
+        await EnableAsync(); // el programa se ha movido o actualizado
+    }
 }
 
 public sealed class UnsupportedBackgroundSync : BackgroundSync

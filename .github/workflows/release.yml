@@ -1,6 +1,6 @@
-# Construye la AppImage de Linux y el instalador de Windows.
+# Construye la AppImage de Linux, el instalador de Windows y la app de macOS.
 #  - Al subir una etiqueta v* (p. ej. «git tag v1.0.0 && git push origin v1.0.0»):
-#    crea la Release de GitHub con los dos archivos.
+#    crea la Release de GitHub con todos los archivos.
 #  - A mano (Actions → Release → Run workflow): solo los construye, para probarlos
 #    (se descargan desde la propia ejecución, en «Artifacts»).
 #
@@ -52,7 +52,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -140,9 +140,43 @@ jobs:
           path: dist/*-Setup.exe
           if-no-files-found: error
 
+  macos:
+    needs: [version, test]
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, x64]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
+        with:
+          dotnet-version: 8.0.x
+      - name: Claves
+        env:
+          APPSETTINGS: ${{ secrets.CLOUDSAVE_APPSETTINGS }}
+        run: |
+          if [ -n "$APPSETTINGS" ]; then
+            printf '%s' "$APPSETTINGS" > appsettings.json
+          else
+            echo "::warning::Falta el secreto CLOUDSAVE_APPSETTINGS: la app irá sin claves."
+          fi
+      - name: CloudSave.app
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+          ARCH: ${{ matrix.arch }}
+        run: packaging/macos/build-app.sh "$VERSION" "$ARCH"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: macos-${{ matrix.arch }}
+          path: dist/*.zip
+          if-no-files-found: error
+
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [version, linux, windows]
+    needs: [version, linux, windows, macos]
     runs-on: ubuntu-latest
     permissions:
       contents: write

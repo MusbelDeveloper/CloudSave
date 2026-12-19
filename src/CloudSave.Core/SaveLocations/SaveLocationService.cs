@@ -24,7 +24,7 @@ public sealed class SaveLocationService
         new("https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/refs/heads/data/data/manifest.yaml");
     private static readonly TimeSpan MaxAge = TimeSpan.FromDays(7);
     private const long MaxManifestBytes = 200L * 1024 * 1024; // hoy ocupa unos 18 MB
-    private const int CacheVersion = 1;
+    private const int CacheVersion = 2; // 2: rutas de macOS
 
     private readonly string _cacheFile;
     private readonly Func<SaveLocationEnvironment> _environment;

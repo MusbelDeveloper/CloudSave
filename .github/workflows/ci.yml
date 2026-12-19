@@ -1,4 +1,4 @@
-# Pruebas en Linux y en Windows en cada push a master y en cada pull request.
+# Pruebas en Linux, Windows y macOS en cada push a master y en cada pull request.
 # No usa secretos: los pull requests de otras personas no pueden llegar a las claves.
 name: Pruebas
 
@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0

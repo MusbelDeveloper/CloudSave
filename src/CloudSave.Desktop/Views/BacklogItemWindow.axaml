@@ -1,0 +1,97 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:CloudSave.Desktop.Localization"
+        xmlns:vm="using:CloudSave.Desktop.ViewModels"
+        xmlns:ra="using:CloudSave.Core.Backlog"
+        x:Class="CloudSave.Desktop.Views.BacklogItemWindow"
+        x:DataType="vm:BacklogItemEditorViewModel"
+        Title="{Binding Title}"
+        Icon="/Assets/cloudSave.ico"
+        Width="600" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource PageBrush}">
+
+  <StackPanel Margin="28,24" Spacing="16">
+    <TextBlock Classes="pageTitle" FontSize="20" Text="{Binding Heading}" />
+
+    <StackPanel Spacing="6">
+      <TextBlock Text="{l:T 'Nombre del juego'}" FontWeight="SemiBold" />
+      <AutoCompleteBox Text="{Binding Name}" Watermark="{l:T 'Ej.: Tales of the Abyss'}"
+                       AsyncPopulator="{Binding SearchGames}" SelectedItem="{Binding SelectedSuggestion}"
+                       FilterMode="None" MinimumPrefixLength="2" MinimumPopulateDelay="0:0:0.35"
+                       MaxDropDownHeight="320" IsTextCompletionEnabled="False">
+        <AutoCompleteBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:GameSuggestionViewModel">
+            <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,2">
+              <Border Width="30" Height="40" CornerRadius="3" ClipToBounds="True" Background="{DynamicResource PlaceholderBrush}">
+                <Image Source="{Binding Thumb}" Stretch="UniformToFill" />
+              </Border>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding YearText}" Classes="muted" FontSize="12" />
+              </StackPanel>
+            </StackPanel>
+          </DataTemplate>
+        </AutoCompleteBox.ItemTemplate>
+      </AutoCompleteBox>
+    </StackPanel>
+
+    <Grid ColumnDefinitions="*,16,*">
+      <StackPanel Spacing="6">
+        <TextBlock Text="{l:T 'Plataforma'}" FontWeight="SemiBold" />
+        <ComboBox ItemsSource="{Binding Platforms}" SelectedItem="{Binding SelectedPlatform}" HorizontalAlignment="Stretch" />
+      </StackPanel>
+      <StackPanel Grid.Column="2" Spacing="6">
+        <TextBlock Text="{l:T 'Horas para terminarlo (opcional)'}" FontWeight="SemiBold" />
+        <TextBox Text="{Binding TargetHours}" Watermark="{l:T 'Vacío: lo que diga IGDB'}" />
+      </StackPanel>
+    </Grid>
+
+    <StackPanel Spacing="6">
+      <TextBlock Text="{l:T 'Serie del juego (opcional)'}" FontWeight="SemiBold" />
+      <TextBox Text="{Binding Serial}" Watermark="SLUS-21386" />
+      <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap"
+                 Text="{l:T 'Con la serie, CloudSave lee las horas que apunta PCSX2 o DuckStation. En PCSX2: clic derecho en el juego → Propiedades → Serie.'}" />
+    </StackPanel>
+
+    <StackPanel Spacing="6">
+      <TextBlock Text="{l:T 'Juego en RetroAchievements (opcional)'}" FontWeight="SemiBold" />
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="{l:T 'Buscar'}" Command="{Binding SearchRetroCommand}"
+                IsEnabled="{Binding CanSearchRetro}" />
+        <TextBox Text="{Binding RetroId}" Watermark="{l:T 'Número de la página del juego, p. ej. 2672'}" />
+      </DockPanel>
+      <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding RetroStatus}"
+                 IsVisible="{Binding RetroStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <ListBox ItemsSource="{Binding RetroResults}" SelectedItem="{Binding SelectedRetro}" MaxHeight="160"
+               IsVisible="{Binding HasRetroResults}">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="ra:RetroGame">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+              <TextBlock Classes="muted" FontSize="12" VerticalAlignment="Center" Text="{Binding Id, StringFormat='#{0}'}" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding !HasRetroAchievements}"
+                 Text="{l:T 'Para ver tus logros, pon tu usuario y tu clave de RetroAchievements en Ajustes.'}" />
+    </StackPanel>
+
+    <Border Classes="banner" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"
+            BorderBrush="{StaticResource ErrorBrush}">
+      <TextBlock Text="{Binding Error}" TextWrapping="Wrap" />
+    </Border>
+
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="{l:T 'Cancelar'}" IsCancel="True" Command="{Binding CancelCommand}" MinWidth="96"
+              HorizontalContentAlignment="Center" />
+      <Button IsDefault="True" Classes="accent" Command="{Binding SaveCommand}" MinWidth="96" HorizontalContentAlignment="Center">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Path Classes="icon small" Data="{StaticResource IconCheck}" />
+          <TextBlock Text="{l:T 'Guardar'}" />
+        </StackPanel>
+      </Button>
+    </StackPanel>
+  </StackPanel>
+</Window>

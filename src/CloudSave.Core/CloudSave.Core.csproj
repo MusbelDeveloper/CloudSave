@@ -9,6 +9,8 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Localization/en.json" LogicalName="CloudSave.Core.Localization.en.json" />
+    <EmbeddedResource Include="Localization/ja.json" LogicalName="CloudSave.Core.Localization.ja.json" />
+    <EmbeddedResource Include="Emulators/emulators.json" LogicalName="CloudSave.Core.Emulators.emulators.json" />
   </ItemGroup>
 
   <ItemGroup>

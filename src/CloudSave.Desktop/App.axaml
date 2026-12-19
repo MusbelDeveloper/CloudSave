@@ -3,52 +3,142 @@
              x:Class="CloudSave.Desktop.App"
              RequestedThemeVariant="Default">
 
+  <!-- Estilo «calle del 2000»: colores chillones, contornos gruesos como pegatinas, sombras
+       duras y letras de grafiti. Tema de día (claro) y de noche (oscuro, con neón). -->
   <Application.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
         <ResourceInclude Source="avares://CloudSave/Styles/Icons.axaml" />
       </ResourceDictionary.MergedDictionaries>
 
-      <!-- Colores propios para tema claro y oscuro -->
+      <!-- Letras: grafiti para títulos, bloque para distintivos (con japonés de reserva) -->
+      <FontFamily x:Key="TagFont">avares://CloudSave/Assets/Fonts#Permanent Marker</FontFamily>
+      <FontFamily x:Key="BlockFont">avares://CloudSave/Assets/Fonts#Bungee</FontFamily>
+      <FontFamily x:Key="PixelFont">avares://CloudSave/Assets/Fonts#VT323</FontFamily>
+
       <ResourceDictionary.ThemeDictionaries>
+        <!-- Día -->
         <ResourceDictionary x:Key="Light">
-          <SolidColorBrush x:Key="SidebarBrush" Color="#F4F5F7" />
-          <SolidColorBrush x:Key="PageBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="SidebarBrush" Color="#1D4DFF" />
+          <SolidColorBrush x:Key="SidebarTextBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="PageBrush" Color="#FFF4DE" />
           <SolidColorBrush x:Key="CardBrush" Color="#FFFFFF" />
-          <SolidColorBrush x:Key="CardBorderBrush" Color="#E4E6EB" />
-          <SolidColorBrush x:Key="MutedTextBrush" Color="#6B7280" />
-          <SolidColorBrush x:Key="PlaceholderBrush" Color="#E9EBEF" />
-          <SolidColorBrush x:Key="NavHoverBrush" Color="#E9EBEF" />
-          <SolidColorBrush x:Key="NavSelectedBrush" Color="#DCE6FB" />
-          <SolidColorBrush x:Key="BannerBrush" Color="#FFF7E6" />
-          <SolidColorBrush x:Key="BannerBorderBrush" Color="#F5D48C" />
+          <SolidColorBrush x:Key="CardBorderBrush" Color="#121212" />
+          <SolidColorBrush x:Key="OutlineBrush" Color="#121212" />
+          <SolidColorBrush x:Key="MutedTextBrush" Color="#5B5560" />
+          <SolidColorBrush x:Key="PlaceholderBrush" Color="#FFD93B" />
+          <SolidColorBrush x:Key="NavHoverBrush" Color="#3A64FF" />
+          <SolidColorBrush x:Key="NavSelectedBrush" Color="#FFD400" />
+          <SolidColorBrush x:Key="NavSelectedTextBrush" Color="#121212" />
+          <SolidColorBrush x:Key="BannerBrush" Color="#FFE36E" />
+          <SolidColorBrush x:Key="BannerBorderBrush" Color="#121212" />
+          <SolidColorBrush x:Key="TitleShadowBrush" Color="#FF2D95" />
+          <SolidColorBrush x:Key="SplatBrushA" Color="#33FF5A1F" />
+          <SolidColorBrush x:Key="SplatBrushB" Color="#2E1D4DFF" />
+          <SolidColorBrush x:Key="SplatBrushC" Color="#2EFF2D95" />
+          <BoxShadows x:Key="HardShadow">5 5 0 0 #121212</BoxShadows>
+          <BoxShadows x:Key="HardShadowSmall">3 3 0 0 #121212</BoxShadows>
+          <!-- Tarjeta de memoria: carcasa blanca y pantalla verde -->
+          <LinearGradientBrush x:Key="CardShellBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Offset="0" Color="#FAFAFD" />
+            <GradientStop Offset="1" Color="#CFD2DD" />
+          </LinearGradientBrush>
+          <SolidColorBrush x:Key="CardLabelBrush" Color="#3A3F55" />
+          <SolidColorBrush x:Key="LcdBrush" Color="#A7BC8E" />
+          <SolidColorBrush x:Key="LcdInkBrush" Color="#1E2A14" />
+
+          <!-- Botones de Fluent -->
+          <SolidColorBrush x:Key="ButtonBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#FFF0A8" />
+          <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#FFD400" />
+          <SolidColorBrush x:Key="ButtonForeground" Color="#121212" />
+          <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#121212" />
+          <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#121212" />
+          <SolidColorBrush x:Key="ButtonBorderBrush" Color="#121212" />
+          <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#121212" />
+          <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#121212" />
+          <SolidColorBrush x:Key="AccentButtonBackground" Color="#FF5A1F" />
+          <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#FF7A3D" />
+          <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#E04A12" />
+          <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="AccentButtonBorderBrush" Color="#121212" />
+          <SolidColorBrush x:Key="AccentButtonBorderBrushPointerOver" Color="#121212" />
+          <SolidColorBrush x:Key="AccentButtonBorderBrushPressed" Color="#121212" />
         </ResourceDictionary>
+
+        <!-- Noche: fondo de asfalto, neón y sombras de color -->
         <ResourceDictionary x:Key="Dark">
-          <SolidColorBrush x:Key="SidebarBrush" Color="#16171B" />
-          <SolidColorBrush x:Key="PageBrush" Color="#1C1D22" />
-          <SolidColorBrush x:Key="CardBrush" Color="#24252B" />
-          <SolidColorBrush x:Key="CardBorderBrush" Color="#32333A" />
-          <SolidColorBrush x:Key="MutedTextBrush" Color="#9CA3AF" />
-          <SolidColorBrush x:Key="PlaceholderBrush" Color="#2C2D34" />
-          <SolidColorBrush x:Key="NavHoverBrush" Color="#24252B" />
-          <SolidColorBrush x:Key="NavSelectedBrush" Color="#1E2A45" />
-          <SolidColorBrush x:Key="BannerBrush" Color="#2E2614" />
-          <SolidColorBrush x:Key="BannerBorderBrush" Color="#6B5420" />
+          <SolidColorBrush x:Key="SidebarBrush" Color="#0B0B14" />
+          <SolidColorBrush x:Key="SidebarTextBrush" Color="#F4F1FF" />
+          <SolidColorBrush x:Key="PageBrush" Color="#15141F" />
+          <SolidColorBrush x:Key="CardBrush" Color="#201E2E" />
+          <SolidColorBrush x:Key="CardBorderBrush" Color="#000000" />
+          <SolidColorBrush x:Key="OutlineBrush" Color="#000000" />
+          <SolidColorBrush x:Key="MutedTextBrush" Color="#A9A3C2" />
+          <SolidColorBrush x:Key="PlaceholderBrush" Color="#2E2A45" />
+          <SolidColorBrush x:Key="NavHoverBrush" Color="#1E1C30" />
+          <SolidColorBrush x:Key="NavSelectedBrush" Color="#B6FF1A" />
+          <SolidColorBrush x:Key="NavSelectedTextBrush" Color="#0B0B14" />
+          <SolidColorBrush x:Key="BannerBrush" Color="#2B2140" />
+          <SolidColorBrush x:Key="BannerBorderBrush" Color="#FF2D95" />
+          <SolidColorBrush x:Key="TitleShadowBrush" Color="#00D1FF" />
+          <SolidColorBrush x:Key="SplatBrushA" Color="#38FF2D95" />
+          <SolidColorBrush x:Key="SplatBrushB" Color="#3300D1FF" />
+          <SolidColorBrush x:Key="SplatBrushC" Color="#2EB6FF1A" />
+          <BoxShadows x:Key="HardShadow">5 5 0 0 #FF2D95</BoxShadows>
+          <BoxShadows x:Key="HardShadowSmall">3 3 0 0 #00D1FF</BoxShadows>
+          <!-- Tarjeta de memoria: carcasa ahumada y pantalla azul encendida -->
+          <LinearGradientBrush x:Key="CardShellBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Offset="0" Color="#3E3B57" />
+            <GradientStop Offset="1" Color="#24223A" />
+          </LinearGradientBrush>
+          <SolidColorBrush x:Key="CardLabelBrush" Color="#C9C4E8" />
+          <SolidColorBrush x:Key="LcdBrush" Color="#0F2B3A" />
+          <SolidColorBrush x:Key="LcdInkBrush" Color="#7DF9FF" />
+
+          <SolidColorBrush x:Key="ButtonBackground" Color="#262338" />
+          <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#332E4D" />
+          <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#3E3860" />
+          <SolidColorBrush x:Key="ButtonForeground" Color="#F4F1FF" />
+          <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ButtonBorderBrush" Color="#000000" />
+          <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#00D1FF" />
+          <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#00D1FF" />
+          <SolidColorBrush x:Key="AccentButtonBackground" Color="#FF2D95" />
+          <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#FF55AA" />
+          <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#E0127A" />
+          <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="AccentButtonBorderBrush" Color="#000000" />
+          <SolidColorBrush x:Key="AccentButtonBorderBrushPointerOver" Color="#000000" />
+          <SolidColorBrush x:Key="AccentButtonBorderBrushPressed" Color="#000000" />
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
 
-      <SolidColorBrush x:Key="OkBrush" Color="#16A34A" />
-      <SolidColorBrush x:Key="WarnBrush" Color="#D97706" />
-      <SolidColorBrush x:Key="ErrorBrush" Color="#DC2626" />
-      <SolidColorBrush x:Key="NeutralBrush" Color="#6B7280" />
+      <SolidColorBrush x:Key="OkBrush" Color="#1FAA4A" />
+      <SolidColorBrush x:Key="WarnBrush" Color="#FF8A00" />
+      <SolidColorBrush x:Key="ErrorBrush" Color="#E8202A" />
+      <SolidColorBrush x:Key="NeutralBrush" Color="#5B5560" />
+      <SolidColorBrush x:Key="GoldBrush" Color="#FFC400" />
+      <SolidColorBrush x:Key="InkBrush" Color="#121212" />
+      <!-- Degradado de la marca: naranja → rosa → azul eléctrico -->
+      <LinearGradientBrush x:Key="BrandGradient" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Offset="0" Color="#FF5A1F" />
+        <GradientStop Offset="0.5" Color="#FF2D95" />
+        <GradientStop Offset="1" Color="#1D4DFF" />
+      </LinearGradientBrush>
     </ResourceDictionary>
   </Application.Resources>
 
   <Application.Styles>
     <FluentTheme>
       <FluentTheme.Palettes>
-        <ColorPaletteResources x:Key="Light" Accent="#2563EB" />
-        <ColorPaletteResources x:Key="Dark" Accent="#3B82F6" />
+        <ColorPaletteResources x:Key="Light" Accent="#FF5A1F" />
+        <ColorPaletteResources x:Key="Dark" Accent="#FF2D95" />
       </FluentTheme.Palettes>
     </FluentTheme>
     <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />

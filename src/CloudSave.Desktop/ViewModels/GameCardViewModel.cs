@@ -7,7 +7,7 @@ using CloudSave.Core.Localization;
 
 namespace CloudSave.Desktop.ViewModels;
 
-public enum CardState { NotUploaded, Synced, Conflict, Error }
+public enum CardState { NotUploaded, Synced, Conflict, Error, Pending }
 
 /// <summary>Un juego en la biblioteca y en la lista.</summary>
 public partial class GameCardViewModel : ObservableObject
@@ -32,6 +32,17 @@ public partial class GameCardViewModel : ObservableObject
     public DateTime? Updated => Game.Updated;
     public DateTime? UploadDate => Game.UploadDate;
     public bool Upload => Game.Upload;
+    public bool IsManual => Game.SyncMode == SyncMode.Manual;
+    public string? Platform => Game.Platform;
+
+    /// <summary>
+    /// Las partidas han cambiado (fecha o tamaño) desde la última sincronización en este PC.
+    /// Lo calcula la ventana principal cada poco.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(State), nameof(BadgeText), nameof(StatusLine), nameof(StatusDetail),
+        nameof(IsSynced), nameof(IsConflict), nameof(IsError), nameof(IsNotUploaded), nameof(IsPending))]
+    private bool _hasLocalChanges;
 
     [ObservableProperty]
     private Bitmap? _cover;
@@ -52,6 +63,7 @@ public partial class GameCardViewModel : ObservableObject
     {
         SyncStatusKind.Conflict => CardState.Conflict,
         SyncStatusKind.Error => CardState.Error,
+        _ when HasLocalChanges => CardState.Pending,
         SyncStatusKind.Ok => CardState.Synced,
         _ => UploadDate != null ? CardState.Synced : CardState.NotUploaded,
     };
@@ -60,12 +72,14 @@ public partial class GameCardViewModel : ObservableObject
     public bool IsConflict => State == CardState.Conflict;
     public bool IsError => State == CardState.Error;
     public bool IsNotUploaded => State == CardState.NotUploaded;
+    public bool IsPending => State == CardState.Pending;
 
     public string BadgeText => State switch
     {
         CardState.Synced => L.T("Sincronizado"),
         CardState.Conflict => L.T("Conflicto"),
         CardState.Error => L.T("Error"),
+        CardState.Pending => L.T("Cambios sin sincronizar"),
         _ => L.T("Sin subir"),
     };
 
@@ -74,6 +88,8 @@ public partial class GameCardViewModel : ObservableObject
     {
         CardState.Conflict => L.T("Elige qué versión conservar"),
         CardState.Error => L.T("No se pudo sincronizar"),
+        CardState.Pending when IsManual => L.T("Partidas nuevas: pulsa «Sincronizar»"),
+        CardState.Pending => L.T("Partidas nuevas: se subirán solas"),
         CardState.Synced when LastSync is { } t => L.T($"Sincronizado {Relative(t)}"),
         CardState.Synced => L.T("Sincronizado"),
         _ => L.T("Aún no se ha subido"),
@@ -91,6 +107,8 @@ public partial class GameCardViewModel : ObservableObject
                 lines.Add($"{Status.Message} ({who}, {Status.AtUtc.ToLocalTime():g})");
             }
             if (!string.IsNullOrEmpty(PathSave)) lines.Add(L.T($"Partidas: {PathSave}"));
+            if (!string.IsNullOrEmpty(Game.FileFilter)) lines.Add(L.T($"Archivos: {Game.FileFilter}"));
+            if (IsManual) lines.Add(L.T("Sincronización manual"));
             return string.Join("\n", lines);
         }
     }
@@ -101,12 +119,12 @@ public partial class GameCardViewModel : ObservableObject
     public string Initials => string.Concat(Name.Split(' ', StringSplitOptions.RemoveEmptyEntries)
         .Take(2).Select(w => char.ToUpperInvariant(w[0])));
 
-    public async Task LoadCoverAsync(CoverService covers)
+    public async Task LoadCoverAsync(CoverService covers, IReadOnlyList<int>? platforms = null)
     {
         IsLoadingCover = true;
         try
         {
-            var path = await covers.GetCoverPathAsync(Name);
+            var path = await covers.GetCoverPathAsync(Name, platforms);
             if (path != null)
                 Cover = await Task.Run(() => new Bitmap(path));
         }

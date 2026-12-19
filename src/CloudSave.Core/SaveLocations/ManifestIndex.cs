@@ -11,6 +11,7 @@ public sealed class ManifestFile
     public string Path { get; set; } = "";
     public bool Windows { get; set; }
     public bool Linux { get; set; }
+    public bool Mac { get; set; }
 }
 
 public sealed class ManifestGame
@@ -140,6 +141,7 @@ public sealed class ManifestIndex
                 Path = path,
                 Windows = any || oses.Contains("windows"),
                 Linux = any || oses.Contains("linux"),
+                Mac = any || oses.Contains("mac"),
             });
         }
     }

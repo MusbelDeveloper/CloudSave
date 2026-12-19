@@ -12,6 +12,7 @@ public sealed record SaveLocationGuess(string Path, bool Exists, bool ViaProton)
 public sealed class SaveLocationEnvironment
 {
     public bool IsWindows { get; init; }
+    public bool IsMac { get; init; }
     public string Home { get; init; } = "";
     public string UserName { get; init; } = "";
     /// <summary>Marcadores con su carpeta (&lt;home&gt;, &lt;winAppData&gt;, &lt;xdgConfig&gt;…).</summary>
@@ -37,6 +38,23 @@ public sealed class SaveLocationEnvironment
             var pub = Environment.GetEnvironmentVariable("PUBLIC");
             if (!string.IsNullOrEmpty(pub)) folders["<winPublic>"] = pub;
             return new SaveLocationEnvironment { IsWindows = true, Home = home, UserName = Environment.UserName, Folders = folders };
+        }
+
+        // En macOS, Ludusavi usa ~/Library/Preferences como <xdgConfig> y ~/Library/Application Support como <xdgData>
+        if (OperatingSystem.IsMacOS())
+        {
+            return new SaveLocationEnvironment
+            {
+                IsMac = true,
+                Home = home,
+                UserName = Environment.UserName,
+                Folders = new()
+                {
+                    ["<home>"] = home,
+                    ["<xdgConfig>"] = System.IO.Path.Combine(home, "Library", "Preferences"),
+                    ["<xdgData>"] = System.IO.Path.Combine(home, "Library", "Application Support"),
+                },
+            };
         }
 
         string Xdg(string variable, string fallback)
@@ -105,11 +123,11 @@ public static class SaveLocationFinder
         var candidates = new List<SaveLocationGuess>();
         foreach (var file in game.Files)
         {
-            if (env.IsWindows ? file.Windows : file.Linux)
+            if (env.IsWindows ? file.Windows : env.IsMac ? file.Mac : file.Linux)
                 Add(candidates, Resolve(file.Path, env.Folders, env.UserName), viaProton: false);
 
             // Juego de Windows en Linux con Proton: las carpetas de Windows están en su prefijo
-            if (!env.IsWindows && file.Windows && game.SteamId is { } steamId)
+            if (!env.IsWindows && !env.IsMac && file.Windows && game.SteamId is { } steamId)
                 foreach (var library in env.SteamLibraries)
                 {
                     var driveC = Path.Combine(library, "steamapps", "compatdata", steamId.ToString(), "pfx", "drive_c");

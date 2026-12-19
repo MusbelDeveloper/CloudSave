@@ -70,11 +70,11 @@ public sealed class SaveLocationTests : IDisposable
         var hk = index.Find("hollow knight")!;
         Assert.Equal(367520, hk.SteamId);
         Assert.Equal(["gog", "steam"], hk.Cloud);
-        // Sin la de configuración; la de Mac no vale ni en Windows ni en Linux
+        // Sin la de configuración; cada una vale solo en su sistema
         Assert.Equal(3, hk.Files.Count);
-        Assert.Contains(hk.Files, f => f.Path.StartsWith("<home>/AppData") && f.Windows && !f.Linux);
-        Assert.Contains(hk.Files, f => f.Path.StartsWith("<xdgConfig>") && f.Linux && !f.Windows);
-        Assert.Contains(hk.Files, f => f.Path.Contains("Library") && !f.Linux && !f.Windows);
+        Assert.Contains(hk.Files, f => f.Path.StartsWith("<home>/AppData") && f.Windows && !f.Linux && !f.Mac);
+        Assert.Contains(hk.Files, f => f.Path.StartsWith("<xdgConfig>") && f.Linux && !f.Windows && !f.Mac);
+        Assert.Contains(hk.Files, f => f.Path.Contains("Library") && f.Mac && !f.Linux && !f.Windows);
 
         Assert.Same(hk, index.Find("Otro nombre"));
         Assert.NotNull(index.Find("BALDURS GATE 3")); // sin signos ni mayúsculas
@@ -128,6 +128,37 @@ public sealed class SaveLocationTests : IDisposable
         Assert.Contains(new SaveLocationGuess(native, false, false), guesses);
 
         // Juego solo de Windows sin prefijo de Proton: nada que proponer
+        Assert.Empty(SaveLocationFinder.Find(index.Find("Elden Ring")!, env));
+    }
+
+    [SkippableUnixFact]
+    public void On_macos_uses_the_mac_paths_and_never_proton()
+    {
+        var home = Path.Combine(_root, "home");
+        var library = Path.Combine(_root, "SteamLibrary");
+        var env = new SaveLocationEnvironment
+        {
+            IsMac = true,
+            Home = home,
+            UserName = "yo",
+            Folders = new()
+            {
+                ["<home>"] = home,
+                ["<xdgConfig>"] = Path.Combine(home, "Library", "Preferences"),
+                ["<xdgData>"] = Path.Combine(home, "Library", "Application Support"),
+            },
+            SteamLibraries = [library],
+        };
+        // Aunque exista un prefijo de Proton, en macOS no se usa
+        Directory.CreateDirectory(Path.Combine(library, "steamapps", "compatdata", "367520", "pfx", "drive_c"));
+        var index = Index();
+
+        var guesses = SaveLocationFinder.Find(index.Find("Hollow Knight")!, env);
+        var mac = Path.Combine(home, "Library", "Application Support", "unity.Team Cherry.Hollow Knight");
+        Assert.Equal([new SaveLocationGuess(mac, false, false)], guesses);
+
+        // Las rutas de Linux no valen en macOS, ni las de Windows
+        Assert.Empty(SaveLocationFinder.Find(index.Find("Baldur's Gate 3")!, env));
         Assert.Empty(SaveLocationFinder.Find(index.Find("Elden Ring")!, env));
     }
 

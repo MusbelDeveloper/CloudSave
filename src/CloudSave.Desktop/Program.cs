@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Media;
 using CloudSave.Core.Localization;
 using CloudSave.Desktop.Services;
 using CloudSave.Worker;
@@ -31,5 +32,17 @@ internal static class Program
         AppBuilder.Configure<App>()
             .UsePlatformDetect()
             .WithInterFont()
+            // Inter no tiene caracteres japoneses: se buscan en la fuente japonesa del sistema
+            .With(new FontManagerOptions
+            {
+                FontFallbacks =
+                [
+                    new FontFallback { FontFamily = new FontFamily("Hiragino Sans") },      // macOS
+                    new FontFallback { FontFamily = new FontFamily("Yu Gothic UI") },       // Windows
+                    new FontFallback { FontFamily = new FontFamily("Meiryo") },             // Windows antiguos
+                    new FontFallback { FontFamily = new FontFamily("Noto Sans CJK JP") },   // Linux
+                    new FontFallback { FontFamily = new FontFamily("Noto Sans JP") },
+                ],
+            })
             .LogToTrace();
 }

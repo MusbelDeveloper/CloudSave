@@ -55,6 +55,21 @@ public sealed class WorkerOptions
     public int QuietSeconds { get; set; } = 60;
 }
 
+public sealed class EmulatorOptions
+{
+    /// <summary>
+    /// Archivo de emuladores del usuario. Vacío: emulators.json en la carpeta de configuración.
+    /// Se puede apuntar a un archivo de un repositorio propio (CLOUDSAVE_Emulators__ConfigFile).
+    /// </summary>
+    public string ConfigFile { get; set; } = "";
+}
+
+public sealed class BacklogOptions
+{
+    /// <summary>Archivo del backlog. Vacío: backlog.json en la carpeta de configuración.</summary>
+    public string File { get; set; } = "";
+}
+
 /// <summary>
 /// Configuración de la aplicación. Se lee, por orden de prioridad (el último gana):
 ///  1. Las claves con las que se distribuye CloudSave, cifradas dentro del programa (BundledKeys)
@@ -69,6 +84,8 @@ public sealed class CloudSaveOptions
     public IgdbOptions Igdb { get; set; } = new();
     public SyncOptions Sync { get; set; } = new();
     public WorkerOptions Worker { get; set; } = new();
+    public EmulatorOptions Emulators { get; set; } = new();
+    public BacklogOptions Backlog { get; set; } = new();
 
     public static CloudSaveOptions Load()
     {
@@ -124,5 +141,7 @@ public sealed class CloudSaveOptions
         Sync.KeepLocalBackups = fresh.Sync.KeepLocalBackups;
         Worker.IntervalMinutes = fresh.Worker.IntervalMinutes;
         Worker.QuietSeconds = fresh.Worker.QuietSeconds;
+        Emulators.ConfigFile = fresh.Emulators.ConfigFile;
+        Backlog.File = fresh.Backlog.File;
     }
 }

@@ -12,6 +12,9 @@ public sealed record SyncWorkerSettings(bool RunOnce);
 ///  - cuando cambian y llevan <see cref="WorkerOptions.QuietSeconds"/> sin cambiar (al cerrar el juego, normalmente);
 ///  - y cada <see cref="WorkerOptions.IntervalMinutes"/>, todas, para traer lo subido desde otros equipos.
 /// Nunca pregunta: los conflictos quedan marcados y se resuelven desde la interfaz.
+/// Los juegos en modo manual no se tocan: la interfaz avisa de que tienen cambios.
+/// En carpetas de emulador compartidas solo cuentan los archivos del juego (su filtro), y
+/// cada minuto se comparan las fechas de las partidas por si el vigilante se pierde algo.
 /// </summary>
 public sealed class SyncWorker(
     GameService games,
@@ -62,6 +65,7 @@ public sealed class SyncWorker(
                 if (now >= nextReload)
                 {
                     await ReloadGamesAsync();
+                    CheckStamps(now);
                     nextReload = now + ReloadGamesEvery;
                 }
 
@@ -73,7 +77,7 @@ public sealed class SyncWorker(
                 else
                 {
                     foreach (var id in _changes.TakeDue(now, quiet))
-                        if (_games.TryGetValue(id, out var game))
+                        if (_games.TryGetValue(id, out var game) && game.SyncMode == SyncMode.Automatic)
                             await SyncOneAsync(game, "cambios en las partidas", ct);
                 }
             }
@@ -98,11 +102,32 @@ public sealed class SyncWorker(
         catch (OperationCanceledException) { return false; }
     }
 
+    private IEnumerable<Videogame> AutomaticGames => _games.Values.Where(g => g.SyncMode == SyncMode.Automatic);
+
+    /// <summary>
+    /// Por si el vigilante no avisa (carpetas de red, límite de inotify…): si la fecha o el
+    /// tamaño de las partidas ha cambiado desde la última sincronización, se sincroniza.
+    /// </summary>
+    private void CheckStamps(DateTime now)
+    {
+        foreach (var game in AutomaticGames.ToList())
+        {
+            if (_changes.IsPending(game.Id)) continue;
+            try
+            {
+                if (sync.HasLocalChanges(game) == true)
+                    _changes.MarkChanged(game.Id, now);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        }
+    }
+
     private async Task SyncAllAsync(string reason, CancellationToken ct)
     {
-        if (_games.Count == 0) return;
-        log.LogInformation("Sincronizando {Count} juego(s) ({Reason})", _games.Count, reason);
-        foreach (var game in _games.Values.ToList())
+        var games = AutomaticGames.ToList();
+        if (games.Count == 0) return;
+        log.LogInformation("Sincronizando {Count} juego(s) ({Reason})", games.Count, reason);
+        foreach (var game in games)
         {
             ct.ThrowIfCancellationRequested();
             _changes.Forget(game.Id);
@@ -165,9 +190,14 @@ public sealed class SyncWorker(
 
         foreach (var game in list)
         {
-            if (string.IsNullOrWhiteSpace(game.PathSave)) continue;
+            if (string.IsNullOrWhiteSpace(game.PathSave) || game.SyncMode == SyncMode.Manual)
+            {
+                StopWatching(game.Id);
+                continue;
+            }
             var path = SaveSyncService.ExpandPath(game.PathSave);
-            if (_watchedPaths.TryGetValue(game.Id, out var current) && current == path) continue;
+            var key = path + "\n" + game.FileFilter;
+            if (_watchedPaths.TryGetValue(game.Id, out var current) && current == key) continue;
 
             StopWatching(game.Id);
             if (Directory.Exists(path))
@@ -186,11 +216,23 @@ public sealed class SyncWorker(
                 NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.LastWrite | NotifyFilters.Size,
             };
             var id = game.Id;
-            FileSystemEventHandler onChange = (_, _) => _changes.MarkChanged(id, DateTime.UtcNow);
+            SaveFilter? filter = null;
+            try { filter = SaveFilter.Parse(game.FileFilter); }
+            catch (ArgumentException) { /* se avisará al sincronizar */ }
+            // En una carpeta de emulador, los cambios de otros juegos no cuentan
+            bool Ours(string fullPath) =>
+                filter == null || filter.Matches(Path.GetRelativePath(path, fullPath).Replace('\\', '/'));
+            FileSystemEventHandler onChange = (_, e) =>
+            {
+                if (Ours(e.FullPath)) _changes.MarkChanged(id, DateTime.UtcNow);
+            };
             watcher.Changed += onChange;
             watcher.Created += onChange;
             watcher.Deleted += onChange;
-            watcher.Renamed += (_, _) => _changes.MarkChanged(id, DateTime.UtcNow);
+            watcher.Renamed += (_, e) =>
+            {
+                if (Ours(e.FullPath) || Ours(e.OldFullPath)) _changes.MarkChanged(id, DateTime.UtcNow);
+            };
             watcher.Error += (_, e) =>
             {
                 // Desbordamiento de eventos (muchos cambios a la vez): sincronizar por si acaso
@@ -200,7 +242,7 @@ public sealed class SyncWorker(
             watcher.EnableRaisingEvents = true;
 
             _watchers[game.Id] = watcher;
-            _watchedPaths[game.Id] = path;
+            _watchedPaths[game.Id] = path + "\n" + game.FileFilter;
             log.LogInformation("Vigilando {Game}: {Path}", game.Name, path);
         }
         catch (Exception e)
