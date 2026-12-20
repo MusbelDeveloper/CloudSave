@@ -27,7 +27,8 @@ internal sealed class FakeRemote(string dir) : ISaveRemote
         // Fechas estrictamente crecientes aunque dos subidas caigan en el mismo milisegundo
         var created = DateTime.Parse(props[DriveSaveRemote.CreatedKey], null, System.Globalization.DateTimeStyles.RoundtripKind)
             .ToUniversalTime().AddTicks(_next);
-        _files[id] = (folderId, new RemoteBackup(id, name, props[DriveSaveRemote.HashKey], created, props[DriveSaveRemote.MachineKey]), stored);
+        _files[id] = (folderId, new RemoteBackup(id, name, props[DriveSaveRemote.HashKey], created, props[DriveSaveRemote.MachineKey],
+            props.TryGetValue(DriveSaveRemote.PartialKey, out var partial) && partial == "1"), stored);
         return Task.FromResult(id);
     }
 

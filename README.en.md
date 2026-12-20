@@ -3,7 +3,7 @@
 *[Leer en español](README.md)*
 
 **Your game saves, on all your PCs.** CloudSave keeps your game saves in your own Google Drive and
-in sync across all your computers, on Windows or Linux. Play on one computer, close the game, open it
+in sync across all your computers, on Windows, Linux or macOS. Play on one computer, close the game, open it
 on another and carry on where you left off.
 
 ![CloudSave library with several synced games](docs/img/en/library.png)
@@ -12,7 +12,7 @@ on another and carry on where you left off.
 ⬇️ [Download](https://github.com/MusbelDeveloper/CloudSave/releases/latest) ·
 🔒 [Privacy](https://musbeldeveloper.github.io/CloudSave/privacidad.html)
 
-CloudSave is available in English and Spanish. It uses your system's language; you can change it in
+CloudSave is available in English, Spanish and Japanese. It uses your system's language; you can change it in
 Settings → “Language”.
 
 ## What it does
@@ -21,7 +21,11 @@ Settings → “Language”.
   servers in between: your saves go from your PC to your Drive.
 - **Keeps them the same on all your PCs.** If you play on your desktop and then on your laptop, the
   laptop downloads the newest save.
-- **Works across Windows and Linux**, including Windows games you play on Linux with Proton or Wine.
+- **Works across Windows, Linux and macOS**, including Windows games you play on Linux with Proton or Wine.
+- **Finds your emulators' saves**, from Super Nintendo to PS4, and syncs each game separately, even if
+  the emulator keeps everything in the same folder.
+- **A backlog with achievements**: hours played, hours left and RetroAchievements for your main game,
+  which won't let you move on until you beat it.
 - **Works with any game**: all it needs is the folder where the game keeps its saves. It's most useful
   for games without cloud saves, from GOG or other stores, emulators or modded games.
 - **Keeps backups**: the last 5 versions of each game in Drive, and a copy on your PC before anything
@@ -47,6 +51,10 @@ chmod +x CloudSave-*.AppImage
 
 You can also do it from your file manager (Properties → Allow executing as a program). To have it in
 your applications menu, you can use [Gear Lever](https://flathub.org/apps/it.mijorus.gearlever).
+
+**macOS 11 or later:** download `CloudSave-…-macos-arm64.zip` (Apple Silicon) or
+`CloudSave-…-macos-x64.zip` (Intel), unzip it and move `CloudSave.app` to Applications. The first time,
+open it with right-click → “Open”: the app isn't signed by Apple yet.
 
 ## Getting started
 
@@ -100,6 +108,78 @@ starts on its own when you log in:
 - It uploads your saves a minute after they stop changing, usually when you close the game.
 - Every 15 minutes it checks for new saves from your other PCs.
 - If there's a conflict it does nothing: you'll see it marked in the library so you can decide.
+
+### Emulators (Super Nintendo to PS4)
+
+Click **“Emulators”** in the library: CloudSave looks on your PC for the saves of RetroArch, PCSX2,
+DuckStation, Dolphin, PPSSPP, RPCS3, Vita3K, shadPS4, Citra, Cemu and Ryujinx, with their covers, and
+lets you tick the games you want to keep in the cloud. **Each game syncs separately**, even if the
+emulator keeps everything in the same folder: CloudSave only touches that game's files (the game's
+“Game files” field, e.g. `Mcd001.ps2` or `Super Metroid (USA).*`) and never deletes other games' files.
+
+**Manual sync.** For memory cards (PCSX2, DuckStation…) CloudSave suggests “Sync manually”, because the
+emulator rewrites them while you play. The background service leaves them alone: when the card's date
+changes, the game is marked “Changes not synced” and you click “Sync” when you finish your session. You
+can choose this mode for any game (Edit → “Sync”).
+
+**Your own configuration.** In Settings → Emulators, “Edit my configuration” creates `emulators.json`
+in your settings folder. It's added to CloudSave's: you can add emulators, change their folders, remove
+them (`"disabled": true`) or use only yours (`"useDefaults": false`). You can keep it in your own
+repository and point to it with the `CLOUDSAVE_Emulators__ConfigFile` environment variable. CloudSave
+checks it when loading it (full paths only, no `..`, size limits); if it has an error, it tells you and
+carries on with its own.
+
+```jsonc
+{
+  "version": 1,
+  "emulators": [
+    {
+      "id": "pcsx2",              // same id: replaces CloudSave's
+      "name": "PCSX2 (my folder)",
+      "platform": "ps2",
+      "paths": { "linux": ["~/Games/PCSX2/memcards"], "windows": ["D:/PCSX2/memcards"] },
+      "layout": "files",
+      "include": ["*.ps2"],
+      "manualByDefault": true
+    }
+  ],
+  "titles": { "SLUS-21386": "Tales of the Abyss" }
+}
+```
+
+You can see CloudSave's full configuration, with every field commented, in Settings → Emulators →
+“View CloudSave's configuration”.
+
+## Backlog
+
+The **“Backlog”** page turns your to-play list into a game:
+
+- **The first game is your main game** and the rest stay **locked** until you beat it. Once started,
+  the main game can't be moved or removed.
+- **Hours played and hours left.** Use the timer (“Start playing”) or, with the game's serial (e.g.
+  `SLUS-21386`), CloudSave reads the hours PCSX2 and DuckStation keep track of. The length comes from
+  IGDB, or you set your own.
+- **RetroAchievements** for your main game: enter your username and web API key in Settings →
+  RetroAchievements. When RetroAchievements says you've beaten it, CloudSave marks it as beaten and
+  unlocks the next one. The key is stored only on your PC, readable only by you.
+- **Levels and XP**: 1000 XP per beaten game, plus 10 XP for each hour you played it and your achievement points.
+
+The backlog is saved in `backlog.json`, in your settings folder (or wherever
+`CLOUDSAVE_Backlog__File` says).
+
+## Look and feel
+
+CloudSave has an early-2000s street style: bright colours, thick sticker-like outlines, graffiti
+lettering and animations (pages slide in, covers twist when you hover them, warnings that need you
+bounce).
+
+- **Day and night in one click:** the “Night mode” / “Day mode” button in the sidebar switches the theme
+  straight away. Until you use it, CloudSave follows your system theme; you can also choose it in
+  Settings → “Appearance”.
+- **Memory card:** at the bottom of the sidebar there's a card with a little screen that shows, every
+  8 seconds, how many saves are synced, your main backlog game with its hours, and a clock. Click the
+  screen or press **A** (next) or **B** (previous) to change screens. The light turns green and blinks
+  when everything is synced.
 
 ## Where does my game keep its saves?
 
@@ -176,13 +256,14 @@ Something else? [Open an issue](https://github.com/MusbelDeveloper/CloudSave/iss
 1. In Settings, turn off “Sync in the background”.
 2. **Windows:** Settings → Apps → CloudSave → Uninstall.
    **Linux:** delete the `.AppImage` file.
+   **macOS:** delete `CloudSave.app` from Applications.
 3. If you also want to delete your data from this PC:
 
-   | | Linux | Windows |
-   |---|---|---|
-   | Settings and session | `~/.config/CloudSave` | `%APPDATA%\CloudSave` |
-   | Game list and local backups | `~/.local/share/CloudSave` | `%LOCALAPPDATA%\CloudSave` |
-   | Covers | `~/.cache/CloudSave` | `%LOCALAPPDATA%\CloudSave\cache` |
+   | | Linux | Windows | macOS |
+   |---|---|---|---|
+   | Settings and session | `~/.config/CloudSave` | `%APPDATA%\CloudSave` | `~/Library/Application Support/CloudSave` |
+   | Game list and local backups | `~/.local/share/CloudSave` | `%LOCALAPPDATA%\CloudSave` | `~/Library/Application Support/CloudSave` |
+   | Covers | `~/.cache/CloudSave` | `%LOCALAPPDATA%\CloudSave\cache` | `~/.cache/CloudSave` |
 
 Your saves in Google Drive stay in the `CloudSave` folder until you delete it.
 
@@ -194,3 +275,7 @@ How to build it, the code structure and how to publish a release (in Spanish): [
 
 CloudSave is free software under the [MIT](LICENSE) license: you can use, copy, modify and distribute
 it, also in other projects, as long as you keep the copyright notice and the license.
+
+The bundled fonts have their own free licences, next to them in `src/CloudSave.Desktop/Assets/Fonts`:
+Permanent Marker (Apache 2.0), Bungee and VT323 (SIL OFL 1.1). The icons are adapted from
+[Lucide](https://lucide.dev) (ISC).

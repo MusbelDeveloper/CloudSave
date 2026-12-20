@@ -7,7 +7,8 @@ namespace CloudSave.Core.Localization;
 
 /// <summary>
 /// Traducción de los textos del programa. El texto en español del código es la clave: en
-/// inglés se busca en el catálogo en.json (español → inglés) y, si falta, se deja en español.
+/// inglés se busca en el catálogo en.json (español → inglés), en japonés en ja.json
+/// (español → japonés) y, si falta, se deja en español.
 /// <code>
 /// L.T("Biblioteca")
 /// L.T($"Sincronizando {juego}…")   // clave: "Sincronizando {0}…"
@@ -19,24 +20,30 @@ public static class L
 {
     public const string Spanish = "es";
     public const string English = "en";
+    public const string Japanese = "ja";
 
     private static IReadOnlyDictionary<string, string>? _catalog;
 
-    /// <summary>Idioma en uso: "es" o "en".</summary>
+    /// <summary>Idioma en uso: "es", "en" o "ja".</summary>
     public static string Language { get; private set; } = Spanish;
 
     public static bool IsEnglish => Language == English;
 
     /// <summary>
-    /// Elige el idioma: "es", "en" o vacío para el del sistema (español si el sistema está en
-    /// español; si no, inglés).
+    /// Elige el idioma: "es", "en", "ja" o vacío para el del sistema (español o japonés si el
+    /// sistema está en uno de ellos; si no, inglés).
     /// </summary>
     public static void Use(string? preference, CultureInfo? system = null)
     {
-        var language = preference is Spanish or English
+        var language = preference is Spanish or English or Japanese
             ? preference
-            : (system ?? CultureInfo.CurrentUICulture).TwoLetterISOLanguageName == Spanish ? Spanish : English;
-        _catalog = language == English ? LoadCatalog() : null;
+            : (system ?? CultureInfo.CurrentUICulture).TwoLetterISOLanguageName switch
+            {
+                Spanish => Spanish,
+                Japanese => Japanese,
+                _ => English,
+            };
+        _catalog = language == Spanish ? null : CatalogFor(language);
         Language = language;
     }
 
@@ -48,17 +55,23 @@ public static class L
     public static string T(ref Text text) =>
         string.Format(CultureInfo.CurrentCulture, T(text.Format), text.Arguments);
 
-    /// <summary>Todas las traducciones (para las pruebas).</summary>
-    public static IReadOnlyDictionary<string, string> Catalog => LoadCatalog();
+    /// <summary>Todas las traducciones al inglés (para las pruebas).</summary>
+    public static IReadOnlyDictionary<string, string> Catalog => CatalogFor(English);
 
-    private static IReadOnlyDictionary<string, string>? _loaded;
+    private static readonly Dictionary<string, IReadOnlyDictionary<string, string>> Loaded = new();
 
-    private static IReadOnlyDictionary<string, string> LoadCatalog()
+    /// <summary>Catálogo de un idioma ("en" o "ja").</summary>
+    public static IReadOnlyDictionary<string, string> CatalogFor(string language)
     {
-        if (_loaded != null) return _loaded;
-        using var stream = typeof(L).Assembly.GetManifestResourceStream("CloudSave.Core.Localization.en.json")
-                           ?? throw new InvalidOperationException("Falta el catálogo en.json");
-        return _loaded = JsonSerializer.Deserialize<Dictionary<string, string>>(stream) ?? new();
+        lock (Loaded)
+        {
+            if (Loaded.TryGetValue(language, out var cached)) return cached;
+            using var stream = typeof(L).Assembly.GetManifestResourceStream($"CloudSave.Core.Localization.{language}.json")
+                               ?? throw new InvalidOperationException($"Falta el catálogo {language}.json");
+            var catalog = JsonSerializer.Deserialize<Dictionary<string, string>>(stream) ?? new();
+            Loaded[language] = catalog;
+            return catalog;
+        }
     }
 
     /// <summary>Convierte $"…{x}…" en el formato "…{0}…" y sus valores.</summary>

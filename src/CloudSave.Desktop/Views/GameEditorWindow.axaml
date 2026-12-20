@@ -62,6 +62,20 @@
     </StackPanel>
 
     <StackPanel Spacing="6">
+      <TextBlock Text="{l:T 'Archivos del juego (opcional)'}" FontWeight="SemiBold" />
+      <TextBox Text="{Binding FileFilter}" Watermark="{l:T 'Ej.: Mcd001.ps2 · Super Metroid (USA).* · ULUS10041*/**'}" />
+      <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap"
+                 Text="{l:T 'Para carpetas de emulador con partidas de varios juegos: solo se sincronizan estos archivos y nunca se borran los de los demás. Separa varios con «;». Vacío: toda la carpeta.'}" />
+      <TextBlock FontSize="12" TextWrapping="Wrap" Foreground="{StaticResource ErrorBrush}" Text="{Binding FileFilterError}"
+                 IsVisible="{Binding FileFilterError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    </StackPanel>
+
+    <StackPanel Spacing="6">
+      <TextBlock Text="{l:T 'Sincronización'}" FontWeight="SemiBold" />
+      <ComboBox ItemsSource="{Binding SyncModeOptions}" SelectedIndex="{Binding SyncModeIndex}" HorizontalAlignment="Stretch" />
+    </StackPanel>
+
+    <StackPanel Spacing="6">
       <TextBlock Text="{l:T 'Carpeta del juego'}" FontWeight="SemiBold" />
       <DockPanel>
         <Button DockPanel.Dock="Right" Margin="8,0,0,0" Command="{Binding BrowsePathCommand}" ToolTip.Tip="{l:T 'Examinar…'}">

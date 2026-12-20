@@ -3,7 +3,7 @@
 *[Read in English](README.en.md)*
 
 **Tus partidas guardadas, en todos tus PCs.** CloudSave guarda las partidas de tus juegos en tu propio
-Google Drive y las mantiene iguales en todos tus ordenadores, con Windows o con Linux. Juegas en un
+Google Drive y las mantiene iguales en todos tus ordenadores, con Windows, Linux o macOS. Juegas en un
 equipo, cierras el juego y, al abrirlo en otro, sigues donde lo dejaste.
 
 ![Biblioteca de CloudSave con varios juegos sincronizados](docs/img/principal.png)
@@ -12,7 +12,7 @@ equipo, cierras el juego y, al abrirlo en otro, sigues donde lo dejaste.
 ⬇️ [Descargar](https://github.com/MusbelDeveloper/CloudSave/releases/latest) ·
 🔒 [Privacidad](https://musbeldeveloper.github.io/CloudSave/privacidad.html)
 
-CloudSave está en español y en inglés. Usa el idioma del sistema; puedes cambiarlo en Ajustes → «Idioma».
+CloudSave está en español, inglés y japonés. Usa el idioma del sistema; puedes cambiarlo en Ajustes → «Idioma».
 
 ## Qué hace
 
@@ -20,7 +20,11 @@ CloudSave está en español y en inglés. Usa el idioma del sistema; puedes camb
   servidores intermedios: tus partidas van de tu PC a tu Drive.
 - **Las mantiene iguales en todos tus PCs.** Si juegas en el sobremesa y luego en el portátil, el
   portátil descarga la partida más reciente.
-- **Funciona entre Windows y Linux**, también con juegos de Windows que juegas en Linux con Proton o Wine.
+- **Funciona entre Windows, Linux y macOS**, también con juegos de Windows que juegas en Linux con Proton o Wine.
+- **Encuentra las partidas de tus emuladores**, de Super Nintendo a PS4, y sincroniza cada juego por
+  separado, aunque el emulador guarde todo en la misma carpeta.
+- **Un backlog con logros**: horas jugadas, horas que quedan y logros de RetroAchievements de tu juego
+  principal, que no te deja pasar al siguiente hasta terminarlo.
 - **Sirve para cualquier juego**: basta con saber en qué carpeta guarda las partidas. Es útil sobre
   todo con juegos sin guardado en la nube, de GOG o de otras tiendas, emuladores o juegos con mods.
 - **Guarda copias de seguridad**: las 5 últimas versiones de cada juego en Drive y una copia en tu PC
@@ -46,6 +50,10 @@ chmod +x CloudSave-*.AppImage
 
 También puedes hacerlo desde el gestor de archivos (Propiedades → Permitir ejecutar como programa).
 Para que aparezca en el menú de aplicaciones, puedes usar [Gear Lever](https://flathub.org/apps/it.mijorus.gearlever).
+
+**macOS 11 o posterior:** descarga `CloudSave-…-macos-arm64.zip` (Apple Silicon) o
+`CloudSave-…-macos-x64.zip` (Intel), descomprímelo y mueve `CloudSave.app` a Aplicaciones. La primera vez,
+ábrelo con clic derecho → «Abrir»: la app aún no está firmada por Apple.
 
 ## Primeros pasos
 
@@ -99,6 +107,80 @@ arranca solo al iniciar sesión en tu PC:
 - Sube las partidas un minuto después de que dejen de cambiar, normalmente al cerrar el juego.
 - Cada 15 minutos mira si hay partidas nuevas de tus otros PCs.
 - Si hay un conflicto, no hace nada: lo verás marcado en la biblioteca para que decidas tú.
+
+### Emuladores (de Super Nintendo a PS4)
+
+Pulsa **«Emuladores»** en la biblioteca: CloudSave busca en tu PC las partidas de RetroArch, PCSX2,
+DuckStation, Dolphin, PPSSPP, RPCS3, Vita3K, shadPS4, Citra, Cemu y Ryujinx, con su portada, y te deja
+marcar los juegos que quieres guardar en la nube. **Cada juego se sincroniza por separado**, aunque el
+emulador lo guarde todo en la misma carpeta: CloudSave solo toca los archivos de ese juego (el campo
+«Archivos del juego» del juego, p. ej. `Mcd001.ps2` o `Super Metroid (USA).*`) y nunca borra los de otros.
+
+**Sincronización manual.** Para las tarjetas de memoria (PCSX2, DuckStation…) CloudSave propone
+«Sincronizar a mano», porque el emulador las reescribe mientras juegas. El servicio en segundo plano no
+las toca: cuando cambia la fecha de la tarjeta, el juego se marca con «Cambios sin sincronizar» y tú
+pulsas «Sincronizar» al terminar la sesión. Puedes elegir este modo en cualquier juego (Editar →
+«Sincronizar»).
+
+**Tu propia configuración.** En Ajustes → Emuladores, «Editar mi configuración» crea
+`emulators.json` en tu carpeta de configuración. Se suma a la de CloudSave: puedes añadir emuladores,
+cambiar sus carpetas, quitarlos (`"disabled": true`) o usar solo los tuyos (`"useDefaults": false`).
+Puedes guardarla en tu propio repositorio y apuntar a ella con la variable de entorno
+`CLOUDSAVE_Emulators__ConfigFile`. CloudSave la valida al cargarla (solo rutas completas, sin `..`, con
+límites de tamaño); si tiene un error, te lo dice y sigue con la suya.
+
+```jsonc
+{
+  "version": 1,
+  "emulators": [
+    {
+      "id": "pcsx2",              // mismo id: sustituye al de CloudSave
+      "name": "PCSX2 (mi carpeta)",
+      "platform": "ps2",
+      "paths": { "linux": ["~/Juegos/PCSX2/memcards"], "windows": ["D:/PCSX2/memcards"] },
+      "layout": "files",
+      "include": ["*.ps2"],
+      "manualByDefault": true
+    }
+  ],
+  "titles": { "SLUS-21386": "Tales of the Abyss" }
+}
+```
+
+Puedes ver la configuración completa de CloudSave, con todos los campos comentados, en Ajustes →
+Emuladores → «Ver la configuración de CloudSave».
+
+## Backlog
+
+La página **«Backlog»** convierte tu lista de pendientes en un juego:
+
+- **El primero es tu juego principal** y el resto queda **bloqueado** hasta que lo termines. No puedes
+  mover ni quitar el principal una vez empezado.
+- **Horas jugadas y horas que quedan.** Usa el cronómetro («Empezar a jugar») o, con el número de serie
+  del juego (p. ej. `SLUS-21386`), CloudSave lee las horas que cuentan PCSX2 y DuckStation. La duración
+  sale de IGDB, o pones la tuya.
+- **Logros de RetroAchievements** del juego principal: pon tu usuario y tu clave de la API web en
+  Ajustes → RetroAchievements. Cuando RetroAchievements dice que lo has terminado, CloudSave lo marca
+  como superado y desbloquea el siguiente. La clave solo se guarda en tu PC, legible solo por ti.
+- **Niveles y experiencia**: 1000 XP por juego terminado, más 10 XP por cada hora jugada en él y los puntos de tus
+  logros.
+
+El backlog se guarda en `backlog.json`, en tu carpeta de configuración (o donde diga
+`CLOUDSAVE_Backlog__File`).
+
+## Aspecto
+
+CloudSave tiene un estilo callejero de principios de los 2000: colores vivos, contornos gruesos como
+pegatinas, letras de grafiti y animaciones (las páginas entran deslizándose, las portadas se tuercen al
+pasar el ratón, los avisos que te necesitan botan).
+
+- **Día y noche con un clic:** el botón «Modo noche» / «Modo día» de la barra lateral cambia el tema al
+  momento. Hasta que lo usas, CloudSave sigue el tema del sistema; también puedes elegirlo en Ajustes →
+  «Apariencia».
+- **Tarjeta de memoria:** abajo en la barra lateral hay una tarjeta con una pantallita que enseña, cada
+  8 segundos, cuántas partidas están al día, tu juego principal del backlog con sus horas y un reloj.
+  Haz clic en la pantalla o pulsa **A** (siguiente) o **B** (anterior) para cambiar de pantalla. El
+  piloto se pone verde y parpadea cuando todo está sincronizado.
 
 ## Dónde guarda las partidas mi juego
 
@@ -174,13 +256,14 @@ falta FUSE, ábrela con `./CloudSave-*.AppImage --appimage-extract-and-run`.
 1. En Ajustes, desactiva «Sincronizar en segundo plano».
 2. **Windows:** Configuración → Aplicaciones → CloudSave → Desinstalar.
    **Linux:** borra el archivo `.AppImage`.
+   **macOS:** borra `CloudSave.app` de Aplicaciones.
 3. Si quieres borrar también tus datos de este PC:
 
-   | | Linux | Windows |
-   |---|---|---|
-   | Configuración y sesión | `~/.config/CloudSave` | `%APPDATA%\CloudSave` |
-   | Lista de juegos y copias locales | `~/.local/share/CloudSave` | `%LOCALAPPDATA%\CloudSave` |
-   | Portadas | `~/.cache/CloudSave` | `%LOCALAPPDATA%\CloudSave\cache` |
+   | | Linux | Windows | macOS |
+   |---|---|---|---|
+   | Configuración y sesión | `~/.config/CloudSave` | `%APPDATA%\CloudSave` | `~/Library/Application Support/CloudSave` |
+   | Lista de juegos y copias locales | `~/.local/share/CloudSave` | `%LOCALAPPDATA%\CloudSave` | `~/Library/Application Support/CloudSave` |
+   | Portadas | `~/.cache/CloudSave` | `%LOCALAPPDATA%\CloudSave\cache` | `~/.cache/CloudSave` |
 
 Tus partidas en Google Drive siguen en la carpeta `CloudSave` hasta que la borres.
 
@@ -192,3 +275,7 @@ Cómo compilar, la estructura del código y cómo publicar una versión: [DESARR
 
 CloudSave es software libre con licencia [MIT](LICENSE): puedes usarlo, copiarlo, modificarlo y
 distribuirlo, también en otros proyectos, siempre que mantengas el aviso de copyright y la licencia.
+
+Las fuentes incluidas tienen su propia licencia libre, junto a ellas en
+`src/CloudSave.Desktop/Assets/Fonts`: Permanent Marker (Apache 2.0), Bungee y VT323 (SIL OFL 1.1).
+Los iconos están adaptados de [Lucide](https://lucide.dev) (ISC).

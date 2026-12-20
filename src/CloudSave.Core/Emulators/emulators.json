@@ -1,0 +1,230 @@
+{
+  // Emuladores que CloudSave sabe buscar. Para añadir o cambiar los tuyos no edites este
+  // archivo: crea el tuyo desde Ajustes → Emuladores (se suma a este).
+  "version": 1,
+  "platforms": {
+    "nes":       { "name": "NES",                "igdb": [18, 99], "retroAchievements": 7 },
+    "snes":      { "name": "Super Nintendo",     "igdb": [19, 58], "retroAchievements": 3 },
+    "n64":       { "name": "Nintendo 64",        "igdb": [4],      "retroAchievements": 2 },
+    "gb":        { "name": "Game Boy",           "igdb": [33],     "retroAchievements": 4 },
+    "gbc":       { "name": "Game Boy Color",     "igdb": [22],     "retroAchievements": 6 },
+    "gba":       { "name": "Game Boy Advance",   "igdb": [24],     "retroAchievements": 5 },
+    "nds":       { "name": "Nintendo DS",        "igdb": [20],     "retroAchievements": 18 },
+    "3ds":       { "name": "Nintendo 3DS",       "igdb": [37] },
+    "gc":        { "name": "GameCube",           "igdb": [21],     "retroAchievements": 16 },
+    "wii":       { "name": "Wii",                "igdb": [5] },
+    "wiiu":      { "name": "Wii U",              "igdb": [41] },
+    "switch":    { "name": "Nintendo Switch",    "igdb": [130] },
+    "genesis":   { "name": "Mega Drive / Genesis", "igdb": [29],   "retroAchievements": 1 },
+    "saturn":    { "name": "Sega Saturn",        "igdb": [32],     "retroAchievements": 39 },
+    "dreamcast": { "name": "Dreamcast",          "igdb": [23],     "retroAchievements": 40 },
+    "ps1":       { "name": "PlayStation",        "igdb": [7],      "retroAchievements": 12 },
+    "ps2":       { "name": "PlayStation 2",      "igdb": [8],      "retroAchievements": 21 },
+    "ps3":       { "name": "PlayStation 3",      "igdb": [9] },
+    "ps4":       { "name": "PlayStation 4",      "igdb": [48] },
+    "psp":       { "name": "PSP",                "igdb": [38],     "retroAchievements": 41 },
+    "vita":      { "name": "PS Vita",            "igdb": [46] }
+  },
+  "emulators": [
+    {
+      "id": "pcsx2",
+      "name": "PCSX2",
+      "platform": "ps2",
+      "paths": {
+        "windows": ["%USERPROFILE%/Documents/PCSX2/memcards", "%APPDATA%/PCSX2/memcards"],
+        "linux": ["~/.config/PCSX2/memcards", "~/.var/app/net.pcsx2.PCSX2/config/PCSX2/memcards"],
+        "macos": ["~/Library/Application Support/PCSX2/memcards"]
+      },
+      // Tarjetas de memoria: archivos Mcd001.ps2 o carpetas Mcd001.ps2/ («tarjetas de carpeta»)
+      "layout": "files",
+      "include": ["*.ps2"],
+      "nameFrom": "file",
+      // PCSX2 reescribe la tarjeta mientras juegas: mejor sincronizar a mano al terminar
+      "manualByDefault": true,
+      "playtime": {
+        "paths": {
+          "windows": ["%USERPROFILE%/Documents/PCSX2/inis/playtime.dat", "%APPDATA%/PCSX2/inis/playtime.dat"],
+          "linux": ["~/.config/PCSX2/inis/playtime.dat", "~/.var/app/net.pcsx2.PCSX2/config/PCSX2/inis/playtime.dat"],
+          "macos": ["~/Library/Application Support/PCSX2/inis/playtime.dat"]
+        }
+      }
+    },
+    {
+      "id": "duckstation",
+      "name": "DuckStation",
+      "platform": "ps1",
+      "paths": {
+        "windows": ["%USERPROFILE%/Documents/DuckStation/memcards", "%LOCALAPPDATA%/DuckStation/memcards"],
+        "linux": ["~/.local/share/duckstation/memcards", "~/.var/app/org.duckstation.DuckStation/data/duckstation/memcards"],
+        "macos": ["~/Library/Application Support/DuckStation/memcards"]
+      },
+      "layout": "files",
+      "include": ["*.mcd"],
+      "nameFrom": "file",
+      "manualByDefault": true,
+      "playtime": {
+        "paths": {
+          "windows": ["%USERPROFILE%/Documents/DuckStation/playtime.dat", "%LOCALAPPDATA%/DuckStation/playtime.dat"],
+          "linux": ["~/.local/share/duckstation/playtime.dat", "~/.var/app/org.duckstation.DuckStation/data/duckstation/playtime.dat"],
+          "macos": ["~/Library/Application Support/DuckStation/playtime.dat"]
+        }
+      }
+    },
+    {
+      "id": "retroarch",
+      "name": "RetroArch",
+      "paths": {
+        "windows": ["%APPDATA%/RetroArch/saves", "C:/RetroArch-Win64/saves", "C:/RetroArch/saves"],
+        "linux": ["~/.config/retroarch/saves", "~/.var/app/org.libretro.RetroArch/config/retroarch/saves"],
+        "macos": ["~/Documents/RetroArch/saves", "~/Library/Application Support/RetroArch/saves"]
+      },
+      "layout": "files",
+      "include": ["*.srm", "*.sav", "*.mcd", "*.mcr", "*.eep", "*.fla", "*.sra", "*.mpk", "*.dsv", "*.rtc", "*.bcr", "*.vmu"],
+      // Con «Ordenar partidas por núcleo» activado, cada núcleo tiene su subcarpeta
+      "recursive": true,
+      "platformBySubfolder": {
+        "Snes9x": "snes", "bsnes": "snes", "bsnes-hd beta": "snes", "Mesen-S": "snes",
+        "Mesen": "nes", "Nestopia": "nes", "FCEUmm": "nes", "QuickNES": "nes",
+        "mGBA": "gba", "gpSP": "gba", "VBA-M": "gba",
+        "Gambatte": "gb", "SameBoy": "gb", "Gearboy": "gb",
+        "Mupen64Plus-Next": "n64", "ParaLLEl N64": "n64",
+        "DeSmuME": "nds", "melonDS": "nds", "melonDS DS": "nds",
+        "Genesis Plus GX": "genesis", "PicoDrive": "genesis",
+        "Beetle Saturn": "saturn", "Yabause": "saturn",
+        "Flycast": "dreamcast",
+        "Beetle PSX": "ps1", "Beetle PSX HW": "ps1", "SwanStation": "ps1", "PCSX-ReARMed": "ps1",
+        "PPSSPP": "psp", "Dolphin": "gc"
+      },
+      "nameFrom": "file"
+    },
+    {
+      "id": "dolphin-gc",
+      "name": "Dolphin (GameCube)",
+      "platform": "gc",
+      "paths": {
+        "windows": ["%USERPROFILE%/Documents/Dolphin Emulator/GC", "%APPDATA%/Dolphin Emulator/GC"],
+        "linux": ["~/.local/share/dolphin-emu/GC", "~/.dolphin-emu/GC", "~/.var/app/org.DolphinEmu.dolphin-emu/data/dolphin-emu/GC"],
+        "macos": ["~/Library/Application Support/Dolphin/GC"]
+      },
+      // Tarjetas de memoria de todas las regiones (MemoryCardA.USA.raw o carpetas GCI)
+      "layout": "single",
+      "title": "Dolphin · GameCube memory cards",
+      "manualByDefault": true
+    },
+    {
+      "id": "dolphin-wii",
+      "name": "Dolphin (Wii)",
+      "platform": "wii",
+      "paths": {
+        "windows": ["%USERPROFILE%/Documents/Dolphin Emulator/Wii/title/00010000", "%APPDATA%/Dolphin Emulator/Wii/title/00010000"],
+        "linux": ["~/.local/share/dolphin-emu/Wii/title/00010000", "~/.dolphin-emu/Wii/title/00010000", "~/.var/app/org.DolphinEmu.dolphin-emu/data/dolphin-emu/Wii/title/00010000"],
+        "macos": ["~/Library/Application Support/Dolphin/Wii/title/00010000"]
+      },
+      "layout": "folders",
+      "folderSubpath": "data",
+      "nameFrom": "hexAscii"
+    },
+    {
+      "id": "ppsspp",
+      "name": "PPSSPP",
+      "platform": "psp",
+      "paths": {
+        "windows": ["%USERPROFILE%/Documents/PPSSPP/PSP/SAVEDATA"],
+        "linux": ["~/.config/ppsspp/PSP/SAVEDATA", "~/.var/app/org.ppsspp.PPSSPP/config/ppsspp/PSP/SAVEDATA"],
+        "macos": ["~/.config/ppsspp/PSP/SAVEDATA", "~/Library/Application Support/PPSSPP/PSP/SAVEDATA"]
+      },
+      // ULUS10041DATA00, ULUS10041DATA01…: los 9 primeros caracteres son el juego
+      "layout": "folders",
+      "groupByPrefix": 9,
+      "nameFrom": "sfo"
+    },
+    {
+      "id": "rpcs3",
+      "name": "RPCS3",
+      "platform": "ps3",
+      "paths": {
+        "windows": ["C:/RPCS3/dev_hdd0/home/00000001/savedata", "%USERPROFILE%/RPCS3/dev_hdd0/home/00000001/savedata"],
+        "linux": ["~/.config/rpcs3/dev_hdd0/home/00000001/savedata", "~/.var/app/net.rpcs3.RPCS3/config/rpcs3/dev_hdd0/home/00000001/savedata"],
+        "macos": ["~/Library/Application Support/rpcs3/dev_hdd0/home/00000001/savedata"]
+      },
+      "layout": "folders",
+      "groupByPrefix": 9,
+      "nameFrom": "sfo"
+    },
+    {
+      "id": "vita3k",
+      "name": "Vita3K",
+      "platform": "vita",
+      "paths": {
+        "windows": ["%APPDATA%/Vita3K/Vita3K/ux0/user/00/savedata"],
+        "linux": ["~/.local/share/Vita3K/Vita3K/ux0/user/00/savedata"],
+        "macos": ["~/Library/Application Support/Vita3K/Vita3K/ux0/user/00/savedata"]
+      },
+      "layout": "folders",
+      "nameFrom": "sfo"
+    },
+    {
+      "id": "shadps4",
+      "name": "shadPS4",
+      "platform": "ps4",
+      "paths": {
+        "windows": ["%APPDATA%/shadPS4/savedata/1"],
+        "linux": ["~/.local/share/shadPS4/savedata/1"],
+        "macos": ["~/Library/Application Support/shadPS4/savedata/1"]
+      },
+      "layout": "folders",
+      "nameFrom": "sfo"
+    },
+    {
+      "id": "citra",
+      "name": "Citra / Azahar",
+      "platform": "3ds",
+      "paths": {
+        "windows": [
+          "%APPDATA%/Citra/sdmc/Nintendo 3DS/00000000000000000000000000000000/00000000000000000000000000000000/title/00040000",
+          "%APPDATA%/Azahar/sdmc/Nintendo 3DS/00000000000000000000000000000000/00000000000000000000000000000000/title/00040000"
+        ],
+        "linux": [
+          "~/.local/share/citra-emu/sdmc/Nintendo 3DS/00000000000000000000000000000000/00000000000000000000000000000000/title/00040000",
+          "~/.local/share/azahar-emu/sdmc/Nintendo 3DS/00000000000000000000000000000000/00000000000000000000000000000000/title/00040000"
+        ],
+        "macos": [
+          "~/Library/Application Support/Citra/sdmc/Nintendo 3DS/00000000000000000000000000000000/00000000000000000000000000000000/title/00040000",
+          "~/Library/Application Support/Azahar/sdmc/Nintendo 3DS/00000000000000000000000000000000/00000000000000000000000000000000/title/00040000"
+        ]
+      },
+      // Solo la partida (data/), no el juego instalado (content/)
+      "layout": "folders",
+      "folderSubpath": "data",
+      "nameFrom": "file"
+    },
+    {
+      "id": "cemu",
+      "name": "Cemu",
+      "platform": "wiiu",
+      "paths": {
+        "windows": ["%APPDATA%/Cemu/mlc01/usr/save/00050000"],
+        "linux": ["~/.local/share/Cemu/mlc01/usr/save/00050000", "~/.var/app/info.cemu.Cemu/data/Cemu/mlc01/usr/save/00050000"],
+        "macos": ["~/Library/Application Support/Cemu/mlc01/usr/save/00050000"]
+      },
+      "layout": "folders",
+      "folderSubpath": "user",
+      "nameFrom": "file"
+    },
+    {
+      "id": "ryujinx",
+      "name": "Ryujinx",
+      "platform": "switch",
+      "paths": {
+        "windows": ["%APPDATA%/Ryujinx/bis/user/save"],
+        "linux": ["~/.config/Ryujinx/bis/user/save"],
+        "macos": ["~/Library/Application Support/Ryujinx/bis/user/save"]
+      },
+      "layout": "folders",
+      "nameFrom": "file"
+    }
+  ],
+  "titles": {
+    "SLUS-21386": "Tales of the Abyss"
+  }
+}

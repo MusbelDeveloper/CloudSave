@@ -47,8 +47,8 @@ public static class WorkerHost
 
             // Con systemd: notifica "listo" (Type=notify) y formatea el log para journald
             builder.Services.AddSystemd();
-            // En Windows no hay consola ni journald: el log va a un archivo
-            if (OperatingSystem.IsWindows())
+            // En Windows y macOS no hay journald: el log va a un archivo
+            if (OperatingSystem.IsWindows() || OperatingSystem.IsMacOS())
                 builder.Logging.AddProvider(new FileLoggerProvider(LogFile));
 
             var options = CloudSaveOptions.Load();

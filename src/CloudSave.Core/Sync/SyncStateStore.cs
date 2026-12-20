@@ -10,6 +10,11 @@ public sealed class GameSyncState
     public string Hash { get; set; } = "";
     public string? RemoteFileId { get; set; }
     public DateTime SyncedAtUtc { get; set; }
+    /// <summary>
+    /// Sello (SaveStamp: archivos, tamaño, fecha más reciente) de las partidas locales justo
+    /// después de sincronizar. Si cambia, hay partidas nuevas sin sincronizar.
+    /// </summary>
+    public string? Stamp { get; set; }
 }
 
 /// <summary>

@@ -3,7 +3,11 @@ using CloudSave.Core.Services;
 namespace CloudSave.Core.Sync;
 
 /// <summary>Una copia de las partidas subida a la nube.</summary>
-public sealed record RemoteBackup(string Id, string Name, string Hash, DateTime CreatedUtc, string Machine);
+/// <param name="Partial">
+/// Solo tiene algunos archivos de la carpeta (los de un filtro de archivos). Restaurarla sin
+/// filtro vaciaría el resto de la carpeta, así que se exige el filtro.
+/// </param>
+public sealed record RemoteBackup(string Id, string Name, string Hash, DateTime CreatedUtc, string Machine, bool Partial = false);
 
 /// <summary>Dónde se guardan las copias. Interfaz para poder probar la lógica sin Google.</summary>
 public interface ISaveRemote
@@ -20,6 +24,7 @@ public sealed class DriveSaveRemote(GoogleDriveService drive) : ISaveRemote
     public const string HashKey = "cloudsave_hash";
     public const string CreatedKey = "cloudsave_utc";
     public const string MachineKey = "cloudsave_machine";
+    public const string PartialKey = "cloudsave_partial";
 
     public async Task<IReadOnlyList<RemoteBackup>> ListAsync(string folderId, CancellationToken ct)
     {
@@ -33,7 +38,8 @@ public sealed class DriveSaveRemote(GoogleDriveService drive) : ISaveRemote
             f.AppProperties.TryGetValue(MachineKey, out var machine);
             var createdUtc = DateTime.TryParse(created, null, System.Globalization.DateTimeStyles.RoundtripKind, out var d)
                 ? d.ToUniversalTime() : DateTime.MinValue;
-            result.Add(new RemoteBackup(f.Id, f.Name, hash, createdUtc, machine ?? ""));
+            var partial = f.AppProperties.TryGetValue(PartialKey, out var p) && p == "1";
+            result.Add(new RemoteBackup(f.Id, f.Name, hash, createdUtc, machine ?? "", partial));
         }
         return result;
     }

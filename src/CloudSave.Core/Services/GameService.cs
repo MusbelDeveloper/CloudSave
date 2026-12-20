@@ -34,7 +34,14 @@ public sealed record SignInCheck(DriveAccount Account, DriveAccount? PreviousAcc
 /// Juego que está en Google Drive (se añadió en otro PC) pero no en este.
 /// <paramref name="SuggestedSavePath"/> es su carpeta de partidas en otro PC del mismo sistema, si se conoce.
 /// </summary>
-public sealed record DriveGame(string Name, string? SuggestedSavePath, DateTime? LastUploadUtc, string? Machine);
+public sealed record DriveGame(string Name, string? SuggestedSavePath, DateTime? LastUploadUtc, string? Machine,
+    string? FileFilter = null, string? Platform = null, bool Manual = false);
+
+/// <summary>Opciones de un juego además de su nombre y carpetas.</summary>
+/// <param name="FileFilter">Archivos del juego dentro de la carpeta de partidas (null: toda).</param>
+/// <param name="Mode">Sincronizar solo o a mano.</param>
+/// <param name="Platform">Plataforma (id de emulators.json), para la portada.</param>
+public sealed record GameOptions(string? FileFilter = null, SyncMode Mode = SyncMode.Automatic, string? Platform = null);
 
 public sealed class GameService
 {
@@ -66,7 +73,7 @@ public sealed class GameService
     public async Task InitializeAsync()
     {
         await using var db = _dbFactory();
-        await db.Database.EnsureCreatedAsync();
+        await db.EnsureSchemaAsync();
     }
 
     public async Task<List<Videogame>> GetGamesAsync()
@@ -205,9 +212,13 @@ public sealed class GameService
 
     public async Task DisconnectAsync() => await _drive.SignOutAsync();
 
-    public async Task<Videogame> AddGameAsync(string name, string? path, string? pathSave, CancellationToken ct = default)
+    public async Task<Videogame> AddGameAsync(string name, string? path, string? pathSave, CancellationToken ct = default) =>
+        await AddGameAsync(name, path, pathSave, new GameOptions(), ct);
+
+    public async Task<Videogame> AddGameAsync(string name, string? path, string? pathSave, GameOptions options, CancellationToken ct = default)
     {
         name = Validate(name, path, pathSave);
+        options = ValidateOptions(options);
 
         await using var db = _dbFactory();
         if (await NameExistsAsync(db, name, exceptId: null))
@@ -232,10 +243,13 @@ public sealed class GameService
                 PathSave = pathSave,
                 Created = DateTime.Now,
                 Folder = folder,
+                FileFilter = options.FileFilter,
+                SyncMode = options.Mode,
+                Platform = options.Platform,
             };
             db.Videogames.Add(game);
             await db.SaveChangesAsync(ct);
-            await RememberSavePathAsync(driveId, pathSave!, ct);
+            await RememberSavePathAsync(driveId, pathSave!, options, ct);
             return game;
         }
         catch
@@ -248,7 +262,16 @@ public sealed class GameService
 
     public async Task UpdateGameAsync(long id, string name, string? path, string? pathSave, CancellationToken ct = default)
     {
+        await using var db = _dbFactory();
+        var current = await db.Videogames.AsNoTracking().FirstOrDefaultAsync(g => g.Id == id, ct)
+                      ?? throw new CloudSaveException(L.T("El juego ya no existe."));
+        await UpdateGameAsync(id, name, path, pathSave, new GameOptions(current.FileFilter, current.SyncMode, current.Platform), ct);
+    }
+
+    public async Task UpdateGameAsync(long id, string name, string? path, string? pathSave, GameOptions options, CancellationToken ct = default)
+    {
         name = Validate(name, path, pathSave);
+        options = ValidateOptions(options);
 
         await using var db = _dbFactory();
         var game = await db.Videogames.Include(g => g.Folder).FirstOrDefaultAsync(g => g.Id == id, ct)
@@ -263,27 +286,35 @@ public sealed class GameService
             game.Folder.Name = name;
         }
 
-        var pathChanged = game.PathSave != pathSave;
+        var changed = game.PathSave != pathSave || game.FileFilter != options.FileFilter ||
+                      game.SyncMode != options.Mode || game.Platform != options.Platform;
+        var filterChanged = game.FileFilter != options.FileFilter;
         game.Name = name;
         game.Path = path;
         game.PathSave = pathSave;
+        game.FileFilter = options.FileFilter;
+        game.SyncMode = options.Mode;
+        game.Platform = options.Platform;
         game.Updated = DateTime.Now;
         await db.SaveChangesAsync(ct);
-        if (pathChanged && game.Folder != null)
-            await RememberSavePathAsync(game.Folder.DriveId, pathSave!, ct);
+        // Con otros archivos, la última sincronización ya no dice nada de lo que hay ahora
+        if (filterChanged) _syncState?.Remove(id);
+        if (changed && game.Folder != null)
+            await RememberSavePathAsync(game.Folder.DriveId, pathSave!, options, ct);
     }
 
     /// <summary>
     /// Guarda en Drive la carpeta de partidas de este sistema (ver SharedSavePaths), para
     /// proponerla al añadir el juego en otro PC. Si falla no pasa nada: solo no se propondrá.
     /// </summary>
-    private async Task RememberSavePathAsync(string driveFolderId, string pathSave, CancellationToken ct)
+    private async Task RememberSavePathAsync(string driveFolderId, string pathSave, GameOptions options, CancellationToken ct)
     {
         if (SaveSyncService.LooksLikeOtherOs(SaveSyncService.ExpandPath(pathSave))) return;
         try
         {
             var description = await _drive.GetDescriptionAsync(driveFolderId, ct);
             var updated = SharedSavePaths.Write(description, SharedSavePaths.ToPortable(pathSave));
+            updated = SharedSavePaths.WriteOptions(updated, options.FileFilter, options.Platform, options.Mode == SyncMode.Manual);
             if (updated != description)
                 await _drive.SetDescriptionAsync(driveFolderId, updated, ct);
         }
@@ -324,9 +355,13 @@ public sealed class GameService
                 latest = (await remote.ListAsync(folder.Id, ct)).OrderByDescending(b => b.CreatedUtc).FirstOrDefault();
             }
             catch (Exception e) when (e is not OperationCanceledException) { /* sin datos de la última subida */ }
+            var (filter, platform, manual) = SharedSavePaths.ReadOptions(folder.Description);
+            // Un filtro que no vale (descripción tocada a mano) no se propone
+            if (SaveFilter.Validate(filter) != null) filter = null;
             return new DriveGame(folder.Name.Trim(), SharedSavePaths.Read(folder.Description),
                 latest?.CreatedUtc is { } t && t != DateTime.MinValue ? t : null,
-                string.IsNullOrEmpty(latest?.Machine) ? null : latest.Machine);
+                string.IsNullOrEmpty(latest?.Machine) ? null : latest.Machine,
+                filter, platform, manual);
         }));
         // Primero los que tienen partidas subidas, los más recientes antes
         return games.OrderByDescending(g => g.LastUploadUtc ?? DateTime.MinValue)
@@ -372,6 +407,23 @@ public sealed class GameService
     {
         var lower = name.ToLower();
         return db.Videogames.AnyAsync(g => g.Name.ToLower() == lower && g.Id != exceptId);
+    }
+
+    private static GameOptions ValidateOptions(GameOptions options)
+    {
+        SaveFilter? filter;
+        try
+        {
+            filter = SaveFilter.Parse(options.FileFilter);
+        }
+        catch (ArgumentException e)
+        {
+            throw new CloudSaveException(e.Message);
+        }
+        var platform = string.IsNullOrWhiteSpace(options.Platform) ? null : options.Platform.Trim();
+        if (platform is { Length: > 40 }) platform = null;
+        var mode = Enum.IsDefined(options.Mode) ? options.Mode : SyncMode.Automatic;
+        return new GameOptions(filter?.Text, mode, platform);
     }
 
     private static string Validate(string name, string? path, string? pathSave)

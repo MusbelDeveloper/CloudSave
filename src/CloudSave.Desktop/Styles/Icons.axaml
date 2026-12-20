@@ -19,5 +19,15 @@
   <StreamGeometry x:Key="IconClose">M18 6 L6 18 M6 6 L18 18</StreamGeometry>
   <StreamGeometry x:Key="IconLogOut">M9 21 H5 A2 2 0 0 1 3 19 V5 A2 2 0 0 1 5 3 H9 M16 17 L21 12 L16 7 M21 12 H9</StreamGeometry>
   <StreamGeometry x:Key="IconActivity">M22 12 H18 L15 21 L9 3 L6 12 H2</StreamGeometry>
+  <StreamGeometry x:Key="IconTrophy">M6 9 H4.5 A2.5 2.5 0 0 1 4.5 4 H6 M18 9 H19.5 A2.5 2.5 0 0 0 19.5 4 H18 M4 22 H20 M10 14.66 V17 C10 17.55 9.53 17.98 9.03 18.21 C7.85 18.75 7 20.24 7 22 M14 14.66 V17 C14 17.55 14.47 17.98 14.97 18.21 C16.15 18.75 17 20.24 17 22 M18 2 H6 V9 A6 6 0 0 0 18 9 Z</StreamGeometry>
+  <StreamGeometry x:Key="IconLock">M5 11 H19 V22 H5 Z M7 11 V7 A5 5 0 0 1 17 7 V11</StreamGeometry>
+  <StreamGeometry x:Key="IconPlay">M6 3 L20 12 L6 21 Z</StreamGeometry>
+  <StreamGeometry x:Key="IconStop">M6 6 H18 V18 H6 Z</StreamGeometry>
+  <StreamGeometry x:Key="IconUp">M18 15 L12 9 L6 15</StreamGeometry>
+  <StreamGeometry x:Key="IconDown">M6 9 L12 15 L18 9</StreamGeometry>
   <StreamGeometry x:Key="IconGamepad">M6 11 H10 M8 9 V13 M15 12 H15.01 M18 10 H18.01 M17.32 5 H6.68 A4 4 0 0 0 2.7 8.59 C2.6 9.4 2 14.46 2 16 A3 3 0 0 0 5 19 C6 19 6.5 18.5 7 18 L8.41 16.59 A2 2 0 0 1 9.83 16 H14.17 A2 2 0 0 1 15.59 16.59 L17 18 C17.5 18.5 18 19 19 19 A3 3 0 0 0 22 16 C22 14.46 21.4 9.4 21.3 8.59 A4 4 0 0 0 17.32 5 Z</StreamGeometry>
+  <StreamGeometry x:Key="IconSun">M12 8 A4 4 0 1 1 12 16 A4 4 0 1 1 12 8 Z M12 2 V4 M12 20 V22 M4.93 4.93 L6.34 6.34 M17.66 17.66 L19.07 19.07 M2 12 H4 M20 12 H22 M6.34 17.66 L4.93 19.07 M19.07 4.93 L17.66 6.34</StreamGeometry>
+  <StreamGeometry x:Key="IconMoon">M12 3 A6 6 0 0 0 21 12 A9 9 0 1 1 12 3 Z</StreamGeometry>
+  <!-- Salpicadura de pintura (dibujo propio) -->
+  <StreamGeometry x:Key="ShapeSplat">M50 8 C62 4 70 14 78 12 C90 10 96 24 92 34 C100 40 98 54 90 58 C94 68 86 80 74 78 L72 96 C72 100 66 100 66 96 L64 80 C56 84 46 82 42 76 L40 90 C40 94 34 94 34 90 L34 72 C24 74 14 66 16 56 C6 50 8 36 18 32 C14 20 26 10 36 14 C40 8 46 8 50 8 Z M104 20 A4 4 0 1 1 104 28 A4 4 0 1 1 104 20 Z M8 84 A3 3 0 1 1 8 90 A3 3 0 1 1 8 84 Z M96 70 A2.5 2.5 0 1 1 96 75 A2.5 2.5 0 1 1 96 70 Z</StreamGeometry>
 </ResourceDictionary>

@@ -1,4 +1,6 @@
+using CloudSave.Core.Models;
 using CloudSave.Core.SaveLocations;
+using CloudSave.Core.Sync;
 using CloudSave.Core.Services;
 using CloudSave.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -35,6 +37,9 @@ public partial class GameEditorViewModel : ObservableObject
             _name = existing.Name;
             _path = existing.Path ?? "";
             _pathSave = existing.PathSave ?? "";
+            _fileFilter = existing.Game.FileFilter ?? "";
+            _syncModeIndex = existing.Game.SyncMode == SyncMode.Manual ? 1 : 0;
+            _platform = existing.Game.Platform;
         }
         else if (fromDrive != null)
         {
@@ -42,9 +47,37 @@ public partial class GameEditorViewModel : ObservableObject
             _fromDrive = fromDrive;
             _name = fromDrive.Name;
             _pathSave = fromDrive.SuggestedSavePath ?? "";
-            if (_pathSave.Length == 0) ScheduleDetection(delay: false); // el otro PC es de otro sistema
+            // El filtro es el mismo en todos los PCs: sin él se vaciaría la carpeta del emulador
+            _fileFilter = fromDrive.FileFilter ?? "";
+            _syncModeIndex = fromDrive.Manual ? 1 : 0;
+            _platform = fromDrive.Platform;
+            if (_pathSave.Length == 0 && _fileFilter.Length == 0) ScheduleDetection(delay: false); // el otro PC es de otro sistema
         }
     }
+
+    // ---------------------------------------------------------------- Archivos del juego y modo
+
+    private readonly string? _platform;
+
+    /// <summary>Patrones de los archivos del juego dentro de la carpeta (vacío: toda la carpeta).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FileFilterError))]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+    private string _fileFilter = "";
+
+    public string? FileFilterError => SaveFilter.Validate(FileFilter);
+
+    public string[] SyncModeOptions { get; } =
+    {
+        L.T("Automática: el servicio en segundo plano sube y descarga solo"),
+        L.T("Manual: solo cuando pulses «Sincronizar» (avisa si cambia la fecha de las partidas)"),
+    };
+
+    [ObservableProperty]
+    private int _syncModeIndex;
+
+    private GameOptions Options => new(string.IsNullOrWhiteSpace(FileFilter) ? null : FileFilter.Trim(),
+        SyncModeIndex == 1 ? SyncMode.Manual : SyncMode.Automatic, _platform);
 
     private readonly DriveGame? _fromDrive;
     public bool IsFromDrive => _fromDrive != null;
@@ -227,7 +260,8 @@ public partial class GameEditorViewModel : ObservableObject
     private bool _isBusy;
 
     // La carpeta del juego es opcional: lo que se sincroniza es la de partidas
-    private bool CanSave() => !IsBusy && !string.IsNullOrWhiteSpace(Name) && !string.IsNullOrWhiteSpace(PathSave);
+    private bool CanSave() => !IsBusy && !string.IsNullOrWhiteSpace(Name) && !string.IsNullOrWhiteSpace(PathSave) &&
+                              FileFilterError == null;
 
     [RelayCommand(CanExecute = nameof(CanSave))]
     private async Task SaveAsync()
@@ -235,9 +269,9 @@ public partial class GameEditorViewModel : ObservableObject
         await RunAsync(async () =>
         {
             if (IsNew)
-                await _games.AddGameAsync(Name, Path, PathSave);
+                await _games.AddGameAsync(Name, Path, PathSave, Options);
             else
-                await _games.UpdateGameAsync(_id!.Value, Name, Path, PathSave);
+                await _games.UpdateGameAsync(_id!.Value, Name, Path, PathSave, Options);
             await SaveChosenCoverAsync();
             CloseRequested?.Invoke(true);
         });

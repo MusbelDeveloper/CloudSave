@@ -30,13 +30,15 @@ public static class SaveArchive
 
     /// <summary>
     /// Archivos de la carpeta, ordenados, con su ruta relativa normalizada a '/'.
-    /// Sin enlaces simbólicos: ni a archivos ni a carpetas.
+    /// Sin enlaces simbólicos: ni a archivos ni a carpetas. Con <paramref name="filter"/>, solo
+    /// los archivos del juego (en una carpeta de emulador compartida con otros juegos).
     /// </summary>
-    public static List<(string Relative, string Full)> ListFiles(string directory)
+    public static List<(string Relative, string Full)> ListFiles(string directory, SaveFilter? filter = null)
     {
         if (!Directory.Exists(directory)) return new();
         return Directory.EnumerateFiles(directory, "*", WalkOptions)
             .Select(full => (Relative: Path.GetRelativePath(directory, full).Replace('\\', '/'), Full: full))
+            .Where(f => filter == null || filter.Matches(f.Relative))
             .OrderBy(f => f.Relative, StringComparer.Ordinal)
             .ToList();
     }
@@ -45,7 +47,7 @@ public static class SaveArchive
     /// SHA-256 de rutas relativas + contenido. No depende de fechas de modificación,
     /// así que copiar los archivos o cambiar de sistema no cuenta como "cambio".
     /// </summary>
-    public static string ComputeHash(string directory) => Hash(ListFiles(directory));
+    public static string ComputeHash(string directory, SaveFilter? filter = null) => Hash(ListFiles(directory, filter));
 
     /// <summary>
     /// Huella del contenido de un zip. Da el mismo resultado que <see cref="ComputeHash"/>
@@ -84,10 +86,10 @@ public static class SaveArchive
     }
 
     /// <summary>Comprime la carpeta en <paramref name="zipFile"/>.</summary>
-    public static void CreateZip(string directory, string zipFile)
+    public static void CreateZip(string directory, string zipFile, SaveFilter? filter = null)
     {
         using var zip = ZipFile.Open(zipFile, ZipArchiveMode.Create);
-        foreach (var (relative, full) in ListFiles(directory))
+        foreach (var (relative, full) in ListFiles(directory, filter))
         {
             var entry = zip.CreateEntry(relative, CompressionLevel.Optimal);
             entry.LastWriteTime = File.GetLastWriteTime(full);
@@ -101,8 +103,11 @@ public static class SaveArchive
     /// Sustituye el contenido de <paramref name="directory"/> por el del zip.
     /// Primero extrae a una carpeta temporal (si el zip está dañado no se toca nada)
     /// y rechaza entradas que intenten salir de la carpeta ("zip slip").
+    /// Con <paramref name="filter"/> solo se sustituyen los archivos del juego: los demás de la
+    /// carpeta (partidas de otros juegos del mismo emulador) no se tocan, y una entrada del
+    /// zip que no sea del juego cancela la restauración sin haber cambiado nada.
     /// </summary>
-    public static void RestoreZip(string zipFile, string directory, string tempRoot)
+    public static void RestoreZip(string zipFile, string directory, string tempRoot, SaveFilter? filter = null)
     {
         var staging = Path.Combine(tempRoot, "restore-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(staging);
@@ -118,6 +123,8 @@ public static class SaveArchive
                 {
                     var relative = entry.FullName.Replace('\\', '/');
                     if (relative.EndsWith('/')) continue; // carpeta
+                    if (filter != null && !filter.Matches(relative))
+                        throw new InvalidDataException(L.T($"La copia tiene un archivo que no es de este juego: {entry.FullName}"));
                     var target = Path.GetFullPath(Path.Combine(staging, relative));
                     if (!target.StartsWith(stagingRoot, StringComparison.Ordinal))
                         throw new InvalidDataException(L.T($"Entrada no válida en el zip: {entry.FullName}"));
@@ -133,7 +140,8 @@ public static class SaveArchive
                 if (PassesThroughLink(directory, Path.Combine(directory, Path.GetRelativePath(staging, entry))))
                     throw new InvalidDataException(
                         L.T($"No se puede restaurar {Path.GetRelativePath(staging, entry)}: en la carpeta hay un enlace simbólico en su lugar."));
-            ClearDirectory(directory);
+            if (filter == null) ClearDirectory(directory);
+            else ClearMatching(directory, filter);
             CopyDirectory(staging, directory);
         }
         finally
@@ -157,6 +165,13 @@ public static class SaveArchive
             if (!Directory.EnumerateFileSystemEntries(sub).Any())
                 Directory.Delete(sub);
         }
+    }
+
+    /// <summary>Borra solo los archivos del juego (sin seguir enlaces simbólicos); las carpetas se quedan.</summary>
+    private static void ClearMatching(string directory, SaveFilter filter)
+    {
+        foreach (var (_, full) in ListFiles(directory, filter))
+            if (!PassesThroughLink(directory, full)) File.Delete(full);
     }
 
     private static bool PassesThroughLink(string root, string path)
