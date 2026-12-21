@@ -136,7 +136,7 @@
           </StackPanel>
         </Button>
 
-        <ListBox Classes="nav" Margin="0,0,10,0" SelectedIndex="{Binding SelectedPage}"
+        <ListBox Classes="nav" Margin="0,0,5,0" SelectedIndex="{Binding SelectedPage}"
                  ScrollViewer.VerticalScrollBarVisibility="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
           <ListBoxItem>
             <StackPanel Orientation="Horizontal" Spacing="12">
