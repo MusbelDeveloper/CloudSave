@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Notifications;
 using Avalonia.Styling;
 using Avalonia.Threading;
@@ -220,14 +221,33 @@ public partial class MainWindowViewModel : ObservableObject
     // ---------------------------------------------------------------- Versiones nuevas
 
     private readonly UpdateService _updates = new();
+    private readonly UpdateInstaller? _installer = UpdateInstaller.Create();
+    private CancellationTokenSource? _updateCancel;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasUpdate), nameof(UpdateText))]
+    [NotifyPropertyChangedFor(nameof(HasUpdate), nameof(UpdateText), nameof(UpdateButtonText))]
     private AvailableUpdate? _availableUpdate;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(UpdateText))]
+    private bool _isUpdating;
+
+    /// <summary>Ya descargada: se está instalando y no se puede cancelar.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(UpdateText))]
+    private bool _isInstallingUpdate;
+
+    /// <summary>De 0 a 1.</summary>
+    [ObservableProperty]
+    private double _updateProgress;
+
+    public string UpdateButtonText => _installer != null && AvailableUpdate?.Package != null ? L.T("Actualizar") : L.T("Descargar");
 
     public bool HasUpdate => AvailableUpdate != null;
     public string UpdateText => AvailableUpdate is { } u
-        ? L.T($"Hay una versión nueva de CloudSave: la {u.Version} (tienes la {UpdateService.CurrentVersion}).")
+        ? IsInstallingUpdate ? L.T($"Instalando CloudSave {u.Version}…")
+        : IsUpdating ? L.T($"Descargando CloudSave {u.Version}…")
+        : L.T($"Hay una versión nueva de CloudSave: la {u.Version} (tienes la {UpdateService.CurrentVersion}).")
         : "";
 
     [ObservableProperty]
@@ -238,20 +258,82 @@ public partial class MainWindowViewModel : ObservableObject
         _ui.CheckForUpdates = value;
         _ui.Save();
         if (value) _ = CheckUpdatesAsync();
-        else AvailableUpdate = null;
+        else if (!IsUpdating) AvailableUpdate = null;
     }
 
     private async Task CheckUpdatesAsync()
     {
         if (!CheckForUpdates) return;
-        var update = await _updates.CheckAsync();
-        if (CheckForUpdates) AvailableUpdate = update;
+        _installer?.CleanUp();
+        var update = await _updates.CheckAsync(_installer?.PackageSuffix);
+        if (CheckForUpdates && !IsUpdating) AvailableUpdate = update;
+    }
+
+    /// <summary>Botón del aviso: instala la versión nueva si se puede; si no, abre su página.</summary>
+    [RelayCommand]
+    private async Task ApplyUpdateAsync()
+    {
+        if (AvailableUpdate is not { } update || IsUpdating) return;
+        if (_installer is not { } installer || update.Package is not { } package)
+        {
+            OpenUpdatePage(update.Url);
+            return;
+        }
+
+        var megabytes = Math.Max(1, (int)Math.Round(package.Size / 1e6));
+        if (!await _dialogs.ConfirmAsync(L.T("Actualizar CloudSave"),
+                L.T($"Se descargará la versión {update.Version} ({megabytes} MB) y CloudSave se cerrará y se volverá a abrir. Tus juegos y ajustes se conservan.\n\n¿Actualizar ahora?")))
+            return;
+
+        using var cancel = _updateCancel = new CancellationTokenSource();
+        UpdateProgress = 0;
+        IsUpdating = true;
+        string? file = null;
+        try
+        {
+            file = installer.NewDownloadPath();
+            await _updates.DownloadAsync(package, file, new Progress<double>(p => UpdateProgress = p), cancel.Token);
+            // Reiniciar cortaría una sincronización a medias o perdería lo escrito en otra ventana
+            var desktop = Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime;
+            while (IsBusy || desktop?.Windows.Count(w => w.IsVisible) > 1) await Task.Delay(300, cancel.Token);
+            IsInstallingUpdate = true;
+
+            installer.Install(file);
+            // En Windows, el instalador para el servicio y CloudSave lo arranca al abrirse
+            if (!OperatingSystem.IsWindows())
+            {
+                try { await _background.RestartAsync(); }
+                catch (Exception) { /* seguirá con la versión anterior hasta el próximo inicio de sesión */ }
+            }
+            installer.Relaunch(file);
+            desktop?.Shutdown();
+        }
+        catch (OperationCanceledException) when (cancel.IsCancellationRequested)
+        {
+            // Lo ha cancelado el usuario
+            if (file != null) UpdateInstaller.TryDelete(file);
+        }
+        catch (Exception e)
+        {
+            if (file != null) UpdateInstaller.TryDelete(file);
+            var reason = e is OperationCanceledException ? L.T("La descarga se ha quedado parada.") : e.Message;
+            if (await _dialogs.ConfirmAsync(L.T("No se ha podido actualizar"),
+                    L.T($"{reason}\n\n¿Abrir la página de descarga para hacerlo a mano?")))
+                OpenUpdatePage(update.Url);
+        }
+        finally
+        {
+            _updateCancel = null;
+            IsUpdating = false;
+            IsInstallingUpdate = false;
+        }
     }
 
     [RelayCommand]
-    private void OpenUpdate()
+    private void CancelUpdate() => _updateCancel?.Cancel();
+
+    private void OpenUpdatePage(string url)
     {
-        if (AvailableUpdate?.Url is not { } url) return;
         try
         {
             Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });

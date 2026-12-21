@@ -226,8 +226,9 @@ Documentos o un prefijo de Wine entero.
 - CloudSave solo puede ver los archivos que crea él mismo en tu Drive. No ve el resto de tus archivos.
 - Tus partidas solo van a tu cuenta de Google. Nadie más las recibe, tampoco el autor de CloudSave.
 - La sesión de Google se guarda en tu PC y solo la puede leer tu usuario.
-- Al abrirse, CloudSave mira en GitHub si hay una versión nueva y te avisa. No descarga ni instala nada
-  por su cuenta, y puedes desactivarlo en Ajustes → «Versiones nuevas».
+- Al abrirse, CloudSave mira en GitHub si hay una versión nueva y te avisa. Solo la descarga e
+  instala si tú lo confirmas (en Mac se abre la página de descarga), y puedes desactivar el aviso en
+  Ajustes → «Versiones nuevas».
 - Para encontrar la carpeta de partidas, descarga de GitHub la lista pública de Ludusavi (una vez por
   semana como mucho). La búsqueda se hace en tu PC: no envía el nombre del juego.
 - Solo si pones tu cuenta de RetroAchievements, CloudSave le envía tu usuario, tu clave de la API web y
