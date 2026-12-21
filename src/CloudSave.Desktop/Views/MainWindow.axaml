@@ -136,7 +136,7 @@
           </StackPanel>
         </Button>
 
-        <ListBox Classes="nav" Margin="0,0,10,0" SelectedIndex="{Binding SelectedPage}"
+        <ListBox Classes="nav" Margin="0,0,5,0" SelectedIndex="{Binding SelectedPage}"
                  ScrollViewer.VerticalScrollBarVisibility="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
           <ListBoxItem>
             <StackPanel Orientation="Horizontal" Spacing="12">
@@ -226,8 +226,12 @@
       <Border DockPanel.Dock="Top" Classes="banner" Margin="28,4,28,8" IsVisible="{Binding HasUpdate}">
         <DockPanel>
           <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-            <Button Content="{l:T 'Ahora no'}" Command="{Binding DismissUpdateCommand}" />
-            <Button Content="{l:T 'Descargar'}" Classes="accent" Command="{Binding OpenUpdateCommand}" />
+            <Button Content="{l:T 'Ahora no'}" Command="{Binding DismissUpdateCommand}" IsVisible="{Binding !IsUpdating}" />
+            <Button Content="{Binding UpdateButtonText}" Classes="accent" Command="{Binding ApplyUpdateCommand}" IsVisible="{Binding !IsUpdating}" />
+            <ProgressBar Value="{Binding UpdateProgress}" Maximum="1" Width="160" MinHeight="8" VerticalAlignment="Center"
+                         IsVisible="{Binding IsUpdating}" />
+            <Button Content="{l:T 'Cancelar'}" Command="{Binding CancelUpdateCommand}" IsVisible="{Binding IsUpdating}"
+                    IsEnabled="{Binding !IsInstallingUpdate}" />
           </StackPanel>
           <StackPanel Orientation="Horizontal" Spacing="10">
             <Path Classes="icon" Data="{StaticResource IconCloud}" />
@@ -655,13 +659,13 @@
 
         <!-- Ajustes -->
         <ScrollViewer Classes="page" IsVisible="{Binding IsSettingsPage}">
-          <StackPanel Margin="28,4,28,28" Spacing="14" MaxWidth="760" HorizontalAlignment="Left">
+          <StackPanel Margin="28,4,28,28" Spacing="14" MaxWidth="1000">
 
             <Border Classes="panel">
               <Grid ColumnDefinitions="*,Auto">
                 <StackPanel Spacing="4">
                   <TextBlock Classes="sectionTitle" Text="{l:T 'Apariencia'}" />
-                  <TextBlock Classes="muted" Text="{l:T 'Tema claro, oscuro o el mismo que el sistema.'}" />
+                  <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:T 'Es el mismo ajuste que el botón «Modo día / Modo noche». Con «Según el sistema» cambia solo.'}" />
                 </StackPanel>
                 <ComboBox Grid.Column="1" ItemsSource="{Binding ThemeOptions}" SelectedIndex="{Binding ThemeIndex}"
                           MinWidth="180" VerticalAlignment="Center" />
@@ -684,7 +688,7 @@
                 <StackPanel Spacing="4">
                   <TextBlock Classes="sectionTitle" Text="{l:T 'Versiones nuevas'}" />
                   <TextBlock Classes="muted" TextWrapping="Wrap"
-                             Text="{l:T 'Al abrir CloudSave, mira en GitHub si hay una versión más nueva y te avisa. No descarga ni instala nada por su cuenta.'}" />
+                             Text="{l:T 'Al abrir CloudSave, mira en GitHub si hay una versión más nueva y te avisa. Solo la instala si tú lo confirmas.'}" />
                 </StackPanel>
                 <ToggleSwitch Grid.Column="1" IsChecked="{Binding CheckForUpdates}" VerticalAlignment="Center" Margin="16,0,0,0"
                               OnContent="{l:T 'Activado'}" OffContent="{l:T 'Desactivado'}" />

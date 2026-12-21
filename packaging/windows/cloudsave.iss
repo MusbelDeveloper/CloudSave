@@ -60,6 +60,8 @@ Name: "{autodesktop}\CloudSave"; Filename: "{app}\CloudSave.exe"; Tasks: desktop
 
 [Run]
 Filename: "{app}\CloudSave.exe"; Description: "{cm:LaunchProgram,CloudSave}"; Flags: nowait postinstall skipifsilent
+; Cuando CloudSave se actualiza solo (/SILENT /RELAUNCH=1), se vuelve a abrir al terminar
+Filename: "{app}\CloudSave.exe"; Flags: nowait; Check: RelaunchRequested
 
 [UninstallRun]
 ; Para el servicio en segundo plano antes de borrar sus archivos
@@ -70,6 +72,11 @@ Filename: "{app}\CloudSave.exe"; Parameters: "--stop-worker"; Flags: runhidden w
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: "CloudSave"; ValueType: none; Flags: uninsdeletevalue dontcreatekey
 
 [Code]
+function RelaunchRequested: Boolean;
+begin
+  Result := WizardSilent and (ExpandConstant('{param:RELAUNCH|0}') = '1');
+end;
+
 // Al actualizar: para el servicio en segundo plano de la versión instalada, que tiene
 // sus archivos abiertos. CloudSave lo vuelve a arrancar al abrirse.
 function PrepareToInstall(var NeedsRestart: Boolean): String;

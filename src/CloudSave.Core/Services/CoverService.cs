@@ -7,7 +7,8 @@ using IGDB.Models;
 namespace CloudSave.Core.Services;
 
 /// <summary>Juego sugerido por IGDB al escribir el nombre.</summary>
-public sealed record GameSuggestion(string Name, int? Year, string? ImageId);
+/// <param name="Votes">Votos en IGDB: distingue el juego conocido de otro que se llama igual.</param>
+public sealed record GameSuggestion(string Name, int? Year, string? ImageId, int Votes = 0);
 
 /// <summary>Cuánto se tarda en terminar un juego según los jugadores de IGDB.</summary>
 public sealed record TimeToBeat(TimeSpan? Hastily, TimeSpan? Normally, TimeSpan? Completely)
@@ -54,8 +55,8 @@ public sealed class CoverService
         if (File.Exists(cacheFile)) return cacheFile;
         if (!IsConfigured) return null;
 
-        var games = await SearchGamesAsync(gameName, platforms, "id,name,cover.image_id").ConfigureAwait(false);
-        var imageId = PickCover(gameName, games.Select(g => ((string?)g.Name, g.Cover?.Value?.ImageId)));
+        var games = await SearchGamesAsync(gameName, platforms, "id,name,cover.image_id,total_rating_count").ConfigureAwait(false);
+        var imageId = PickCover(gameName, games.Select(g => ((string?)g.Name, g.Cover?.Value?.ImageId, g.TotalRatingCount ?? 0)));
         if (imageId == null) return null;
         return await SaveCoverAsync(gameName, imageId, ct).ConfigureAwait(false);
     }
@@ -85,9 +86,10 @@ public sealed class CoverService
         if (!IsConfigured || string.IsNullOrWhiteSpace(gameName)) return null;
         try
         {
-            var games = await SearchGamesAsync(gameName, platforms, "id,name").ConfigureAwait(false);
+            var games = await SearchGamesAsync(gameName, platforms, "id,name,total_rating_count").ConfigureAwait(false);
             var wanted = Normalize(gameName);
-            var game = games.FirstOrDefault(g => Normalize(g.Name) == wanted) ?? games.FirstOrDefault();
+            var game = games.Where(g => Normalize(g.Name) == wanted).MaxBy(g => g.TotalRatingCount ?? 0)
+                       ?? games.FirstOrDefault();
             if (game?.Id is not { } id) return null;
             ct.ThrowIfCancellationRequested();
             var times = await Client().QueryAsync<GameTimeToBeat>(IGDBClient.Endpoints.GameTimeToBeats,
@@ -117,7 +119,7 @@ public sealed class CoverService
             // version_parent = null: sin ediciones (Deluxe, GOTY…) del mismo juego.
             // game_type: juego, expansión independiente, remake, remaster, versión ampliada y
             // port (sin DLC, paquetes ni mods).
-            const string Fields = "fields name,first_release_date,cover.image_id;";
+            const string Fields = "fields name,first_release_date,cover.image_id,total_rating_count;";
             const string Filter = "version_parent = null & game_type = (0,4,8,9,10,11)";
             var safe = Escape(text);
             var games = await Client().QueryAsync<Game>(IGDBClient.Endpoints.Games,
@@ -131,7 +133,7 @@ public sealed class CoverService
             ct.ThrowIfCancellationRequested();
             return RankSuggestions(text, (games ?? [])
                 .Where(g => !string.IsNullOrWhiteSpace(g.Name))
-                .Select(g => new GameSuggestion(g.Name.Trim(), g.FirstReleaseDate?.Year, g.Cover?.Value?.ImageId)));
+                .Select(g => new GameSuggestion(g.Name.Trim(), g.FirstReleaseDate?.Year, g.Cover?.Value?.ImageId, g.TotalRatingCount ?? 0)));
         }
         catch (Exception) when (!ct.IsCancellationRequested)
         {
@@ -141,7 +143,8 @@ public sealed class CoverService
     }
 
     /// <summary>
-    /// Ordena las sugerencias: primero la que se llama exactamente como lo escrito, luego
+    /// Ordena las sugerencias: primero las que se llaman exactamente como lo escrito (si hay
+    /// varias, la más votada: «Hades» de 2020 antes que el de 1995), luego
     /// las que empiezan igual y después el resto, respetando el orden de IGDB dentro de cada grupo.
     /// </summary>
     public static IReadOnlyList<GameSuggestion> RankSuggestions(string text, IEnumerable<GameSuggestion> results)
@@ -150,6 +153,7 @@ public sealed class CoverService
         return results
             .Select((r, i) => (r, i, n: Normalize(r.Name)))
             .OrderBy(x => x.n == wanted ? 0 : x.n.StartsWith(wanted, StringComparison.Ordinal) ? 1 : 2)
+            .ThenByDescending(x => x.n == wanted ? x.r.Votes : 0)
             .ThenBy(x => x.i)
             .Select(x => x.r)
             .ToList();
@@ -208,13 +212,14 @@ public sealed class CoverService
     /// <summary>
     /// Elige la portada: la del juego que se llama igual (sin contar mayúsculas, acentos ni
     /// signos), y si no hay ninguno, la del primer resultado de IGDB. Así «Elden Ring» no
-    /// se queda con la portada de «Elden Ring Nightreign» aunque IGDB la ponga antes.
+    /// se queda con la portada de «Elden Ring Nightreign» aunque IGDB la ponga antes. Si hay
+    /// varios que se llaman igual, la del más votado.
     /// </summary>
-    public static string? PickCover(string gameName, IEnumerable<(string? Name, string? ImageId)> results)
+    public static string? PickCover(string gameName, IEnumerable<(string? Name, string? ImageId, int Votes)> results)
     {
         var withCover = results.Where(r => !string.IsNullOrEmpty(r.ImageId)).ToList();
         var wanted = Normalize(gameName);
-        return withCover.FirstOrDefault(r => Normalize(r.Name) == wanted).ImageId
+        return withCover.Where(r => Normalize(r.Name) == wanted).OrderByDescending(r => r.Votes).FirstOrDefault().ImageId
                ?? withCover.FirstOrDefault().ImageId;
     }
 

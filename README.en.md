@@ -225,8 +225,9 @@ home folder, Documents or a whole Wine prefix.
 - CloudSave can only see the files it creates itself in your Drive. It can't see the rest of your files.
 - Your saves only go to your Google account. Nobody else gets them, not even CloudSave's author.
 - Your Google session is stored on your PC and only your user can read it.
-- When it opens, CloudSave checks GitHub for a new version and tells you. It doesn't download or install
-  anything on its own, and you can turn it off in Settings → “New versions”.
+- When it opens, CloudSave checks GitHub for a new version and tells you. It only downloads and
+  installs it if you confirm (on Mac it opens the download page), and you can turn the notice off in
+  Settings → “New versions”.
 - To find save folders, it downloads Ludusavi's public list from GitHub (at most once a week). The
   lookup happens on your PC: the game's name is not sent.
 - Only if you enter your RetroAchievements account, CloudSave sends it your username, your web API key

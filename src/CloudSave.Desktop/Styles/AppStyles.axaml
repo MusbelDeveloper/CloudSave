@@ -118,7 +118,7 @@
   </Style>
   <Style Selector="ListBox.nav ListBoxItem">
     <Setter Property="Padding" Value="14,11" />
-    <Setter Property="Margin" Value="0,4" />
+    <Setter Property="Margin" Value="0,4,5,4" /><!-- a la derecha, hueco para la sombra -->
     <Setter Property="CornerRadius" Value="4" />
     <Setter Property="FontSize" Value="16" />
     <Setter Property="FontWeight" Value="Black" />
@@ -162,6 +162,11 @@
   <Style Selector="ListBox.nav ListBoxItem Path.icon">
     <Setter Property="MaxWidth" Value="20" />
     <Setter Property="MaxHeight" Value="20" />
+  </Style>
+
+  <!-- La sombra dura sobresale del control: recortada a su borde deja un pico cuadrado en la esquina -->
+  <Style Selector="Button, ListBox.nav, ListBox.nav ListBoxItem, ScrollViewer.page ItemsControl">
+    <Setter Property="ClipToBounds" Value="False" />
   </Style>
 
   <!-- ================================================================ Botones -->
@@ -262,12 +267,18 @@
   </Style>
 
   <!-- Campos de texto y listas con contorno -->
-  <Style Selector="TextBox, ComboBox">
+  <Style Selector="TextBox, ComboBox, AutoCompleteBox">
     <Setter Property="BorderThickness" Value="2" />
     <Setter Property="CornerRadius" Value="6" />
   </Style>
   <Style Selector="TextBox /template/ Border#PART_BorderElement, ComboBox /template/ Border#Background">
     <Setter Property="BorderBrush" Value="{DynamicResource OutlineBrush}" />
+  </Style>
+
+  <!-- La lista de sugerencias mide lo mismo que el campo. El tema se lo pide a la ventanita que la
+       contiene, pero en algunos escritorios (visto en KDE) acaba con el ancho de los nombres -->
+  <Style Selector="AutoCompleteBox /template/ Border#PART_SuggestionsContainer">
+    <Setter Property="MinWidth" Value="{Binding $parent[AutoCompleteBox].Bounds.Width}" />
   </Style>
 
   <!-- ================================================================ Tarjetas -->
@@ -304,14 +315,17 @@
   <!-- Al cambiar de página: entra de lado, como un patinador -->
   <Style Selector=":is(Control).page[IsVisible=True]">
     <Style.Animations>
+      <!-- La transparencia va aparte: con el rebote se pasaría de 1 y la página parpadearía -->
+      <Animation Duration="0:0:0.2">
+        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0" /></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+      </Animation>
       <Animation Duration="0:0:0.35" Easing="BackEaseOut">
         <KeyFrame Cue="0%">
-          <Setter Property="Opacity" Value="0" />
           <Setter Property="TranslateTransform.X" Value="-40" />
           <Setter Property="SkewTransform.AngleX" Value="-8" />
         </KeyFrame>
         <KeyFrame Cue="100%">
-          <Setter Property="Opacity" Value="1" />
           <Setter Property="TranslateTransform.X" Value="0" />
           <Setter Property="SkewTransform.AngleX" Value="0" />
         </KeyFrame>
@@ -367,15 +381,17 @@
     <Setter Property="Margin" Value="10" />
     <Setter Property="Background" Value="Transparent" />
     <Style.Animations>
+      <Animation Duration="0:0:0.25">
+        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0" /></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+      </Animation>
       <Animation Duration="0:0:0.45" Easing="BackEaseOut">
         <KeyFrame Cue="0%">
-          <Setter Property="Opacity" Value="0" />
           <Setter Property="ScaleTransform.ScaleX" Value="0.6" />
           <Setter Property="ScaleTransform.ScaleY" Value="0.6" />
           <Setter Property="RotateTransform.Angle" Value="-12" />
         </KeyFrame>
         <KeyFrame Cue="100%">
-          <Setter Property="Opacity" Value="1" />
           <Setter Property="ScaleTransform.ScaleX" Value="1" />
           <Setter Property="ScaleTransform.ScaleY" Value="1" />
           <Setter Property="RotateTransform.Angle" Value="0" />
@@ -496,13 +512,15 @@
   </Style>
   <Style Selector="Border.banner[IsVisible=True]">
     <Style.Animations>
+      <Animation Duration="0:0:0.2">
+        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0" /></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+      </Animation>
       <Animation Duration="0:0:0.4" Easing="BounceEaseOut">
         <KeyFrame Cue="0%">
-          <Setter Property="Opacity" Value="0" />
           <Setter Property="TranslateTransform.Y" Value="-24" />
         </KeyFrame>
         <KeyFrame Cue="100%">
-          <Setter Property="Opacity" Value="1" />
           <Setter Property="TranslateTransform.Y" Value="0" />
         </KeyFrame>
       </Animation>
@@ -603,6 +621,9 @@
     </Style.Animations>
   </Style>
   <!-- La pantalla es un botón sin aspecto de botón -->
+  <Style Selector="Border.lcd ProgressBar">
+    <Setter Property="MinWidth" Value="0" />
+  </Style>
   <Style Selector="Button.lcdButton">
     <Setter Property="Padding" Value="0" />
     <Setter Property="BorderThickness" Value="0" />

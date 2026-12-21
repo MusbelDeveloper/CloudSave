@@ -180,8 +180,12 @@ public partial class BacklogViewModel : ObservableObject
         if (!force && DateTime.UtcNow - _playtimesReadUtc < TimeSpan.FromSeconds(30)) return;
         _playtimesReadUtc = DateTime.UtcNow;
         var catalog = _catalog();
-        _playtimes = await Task.Run(() => PlaytimeReader.ReadAll(catalog));
-        Rebuild();
+        var read = await Task.Run(() => PlaytimeReader.ReadAll(catalog));
+        // Sin cambios no se rehace la página: se vería un parpadeo cada minuto y al abrirla
+        var same = read.Count == _playtimes.Count &&
+                   read.All(p => _playtimes.TryGetValue(p.Key, out var old) && old == p.Value);
+        _playtimes = read;
+        if (force || !same) Rebuild();
     }
 
     private void Rebuild()
@@ -256,6 +260,7 @@ public partial class BacklogViewModel : ObservableObject
         if (await _dialogs.ShowBacklogEditorAsync(editor) is not { } item) return;
         var firstGame = Backlog.Active == null;
         if (!Run(() => Backlog.Add(item))) return;
+        await SaveChosenCoverAsync(item, editor);
         Rebuild();
         _ = FillIgdbHoursAsync(item);
         _dialogs.Notify(L.T("Backlog"), firstGame
@@ -272,8 +277,21 @@ public partial class BacklogViewModel : ObservableObject
         var nameChanged = item.Name != entry.Item.Name || item.Platform != entry.Item.Platform;
         if (nameChanged) item.IgdbHours = null;
         if (!Run(() => Backlog.Update(item))) return;
+        await SaveChosenCoverAsync(item, editor);
         Rebuild();
         if (nameChanged) _ = FillIgdbHoursAsync(item);
+    }
+
+    /// <summary>Si se eligió una sugerencia, se usa su portada y no la primera que se llame igual.</summary>
+    private async Task SaveChosenCoverAsync(BacklogItem item, BacklogItemEditorViewModel editor)
+    {
+        if (editor.ChosenImageId is not { } imageId) return;
+        try
+        {
+            await _covers.SaveCoverAsync(item.Name, imageId);
+            _coverCache.Remove(item.Name);
+        }
+        catch (Exception) { /* sin red: se buscará la habitual al cargar */ }
     }
 
     /// <summary>Si no hay objetivo propio, pregunta a IGDB cuánto se tarda en terminarlo.</summary>

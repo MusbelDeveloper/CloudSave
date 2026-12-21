@@ -44,7 +44,7 @@ public partial class BacklogItemEditorViewModel : ObservableObject
             _retroId = existing.RetroAchievementsId?.ToString(CultureInfo.InvariantCulture) ?? "";
             _targetHours = existing.TargetHours?.ToString("0.#", CultureInfo.CurrentCulture) ?? "";
         }
-        _selectedPlatform = Platforms.FirstOrDefault(p => p.Id == (existing?.Platform ?? "ps2")) ?? Platforms[0];
+        _selectedPlatform = Platforms.FirstOrDefault(p => p.Id == existing?.Platform) ?? Platforms[0];
     }
 
     public bool IsNew => _existing == null;
@@ -89,8 +89,15 @@ public partial class BacklogItemEditorViewModel : ObservableObject
 
     partial void OnSelectedSuggestionChanged(object? value)
     {
-        if (value is GameSuggestionViewModel s) Name = s.Name;
+        if (value is not GameSuggestionViewModel s) return;
+        _chosen = s.Suggestion;
+        Name = s.Name;
     }
+
+    private GameSuggestion? _chosen;
+
+    /// <summary>Portada de la sugerencia elegida, o null si no se eligió ninguna o se cambió el nombre después.</summary>
+    public string? ChosenImageId => _chosen != null && _chosen.Name == Name.Trim() ? _chosen.ImageId : null;
 
     // ---------------------------------------------------------------- RetroAchievements
 
