@@ -117,6 +117,10 @@ lets you tick the games you want to keep in the cloud. **Each game syncs separat
 emulator keeps everything in the same folder: CloudSave only touches that game's files (the game's
 “Game files” field, e.g. `Mcd001.ps2` or `Super Metroid (USA).*`) and never deletes other games' files.
 
+**Update CloudSave on all your PCs first.** Version 0.4.0 and earlier can't tell apart games that share
+a folder: if you download an emulator game on one of those PCs, they would replace the whole folder and
+remove the other games' saves (a copy would be kept in “Open local backups”).
+
 **Manual sync.** For memory cards (PCSX2, DuckStation…) CloudSave suggests “Sync manually”, because the
 emulator rewrites them while you play. The background service leaves them alone: when the card's date
 changes, the game is marked “Changes not synced” and you click “Sync” when you finish your session. You
@@ -223,6 +227,9 @@ home folder, Documents or a whole Wine prefix.
   anything on its own, and you can turn it off in Settings → “New versions”.
 - To find save folders, it downloads Ludusavi's public list from GitHub (at most once a week). The
   lookup happens on your PC: the game's name is not sent.
+- Only if you enter your RetroAchievements account, CloudSave sends it your username, your web API key
+  and the game's number to read your achievements. The key is stored on your PC and only your user can
+  read it.
 - To revoke its access: Settings → “Sign out”, or from
   [your Google account's permissions](https://myaccount.google.com/permissions).
 

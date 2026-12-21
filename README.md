@@ -116,6 +116,10 @@ marcar los juegos que quieres guardar en la nube. **Cada juego se sincroniza por
 emulador lo guarde todo en la misma carpeta: CloudSave solo toca los archivos de ese juego (el campo
 «Archivos del juego» del juego, p. ej. `Mcd001.ps2` o `Super Metroid (USA).*`) y nunca borra los de otros.
 
+**Actualiza antes CloudSave en todos tus PCs.** La versión 0.4.0 y las anteriores no distinguen los
+juegos que comparten carpeta: si en uno de esos PCs descargas un juego de emulador, sustituirían toda la
+carpeta y quitarían las partidas de los demás juegos (quedaría una copia en «Abrir copias locales»).
+
 **Sincronización manual.** Para las tarjetas de memoria (PCSX2, DuckStation…) CloudSave propone
 «Sincronizar a mano», porque el emulador las reescribe mientras juegas. El servicio en segundo plano no
 las toca: cuando cambia la fecha de la tarjeta, el juego se marca con «Cambios sin sincronizar» y tú
@@ -224,6 +228,8 @@ Documentos o un prefijo de Wine entero.
   por su cuenta, y puedes desactivarlo en Ajustes → «Versiones nuevas».
 - Para encontrar la carpeta de partidas, descarga de GitHub la lista pública de Ludusavi (una vez por
   semana como mucho). La búsqueda se hace en tu PC: no envía el nombre del juego.
+- Solo si pones tu cuenta de RetroAchievements, CloudSave le envía tu usuario, tu clave de la API web y
+  el número del juego para leer tus logros. La clave se guarda en tu PC y solo la puede leer tu usuario.
 - Para quitarle el acceso: Ajustes → «Cerrar sesión», o desde
   [los permisos de tu cuenta de Google](https://myaccount.google.com/permissions).
 

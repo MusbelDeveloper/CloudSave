@@ -475,5 +475,6 @@
   "JUGANDO": "プレイ中",
   "SIN JUEGO PRINCIPAL": "メインのゲームなし",
   "RELOJ": "時計",
-  "Tarjeta de memoria: haz clic para cambiar de pantalla": "メモリーカード: クリックで画面を切り替え"
+  "Tarjeta de memoria: haz clic para cambiar de pantalla": "メモリーカード: クリックで画面を切り替え",
+  "Antes de añadirlos, actualiza CloudSave en todos tus PCs: la 0.4.0 y las anteriores no distinguen los juegos de una misma carpeta y, al descargar, podrían sustituir las partidas de los demás.": "追加する前に、すべてのPCのCloudSaveを更新してください。0.4.0以前のバージョンは同じフォルダー内のゲームを区別できず、ダウンロード時に他のゲームのセーブデータを置き換えてしまうおそれがあります。"
 }

@@ -126,7 +126,7 @@
         </Border>
 
         <!-- Día / noche con un clic -->
-        <Button DockPanel.Dock="Bottom" Classes="big" Margin="0,0,0,14" HorizontalAlignment="Stretch"
+        <Button DockPanel.Dock="Bottom" Classes="big themeToggle" Margin="0,0,0,14" HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Center" Command="{Binding ToggleThemeCommand}"
                 ToolTip.Tip="{l:T 'Cambia entre el tema claro y el oscuro'}">
           <StackPanel Orientation="Horizontal" Spacing="10">
@@ -171,22 +171,13 @@
     <DockPanel Grid.Column="1">
 
       <!-- Cabecera -->
-      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="28,22,28,14">
-        <StackPanel VerticalAlignment="Center">
-          <Panel HorizontalAlignment="Left" Margin="0,0,0,4">
-            <TextBlock Classes="pageTitle shadow" Text="{Binding PageTitle}" />
-            <TextBlock Classes="pageTitle" Text="{Binding PageTitle}" />
-          </Panel>
-          <TextBlock Classes="muted" Text="{Binding Summary}" IsVisible="{Binding ShowSearch}" />
-          <TextBlock Classes="muted" Text="{Binding Backlog.StatsText}" IsVisible="{Binding IsBacklogPage}" />
-        </StackPanel>
-        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-          <TextBox Width="220" Watermark="{l:T 'Buscar juego…'}" Text="{Binding SearchText}"
-                   IsVisible="{Binding ShowSearch}" VerticalContentAlignment="Center">
-            <TextBox.InnerLeftContent>
-              <Path Classes="icon small" Data="{StaticResource IconSearch}" Margin="10,0,0,0" Opacity="0.6" />
-            </TextBox.InnerLeftContent>
-          </TextBox>
+      <!-- Los botones pasan a otra línea si no caben; el buscador va debajo para no tapar el título -->
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" RowSpacing="8" Margin="28,22,28,14">
+        <Panel HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,20,0">
+          <TextBlock Classes="pageTitle shadow" Text="{Binding PageTitle}" />
+          <TextBlock Classes="pageTitle" Text="{Binding PageTitle}" />
+        </Panel>
+        <WrapPanel Grid.Column="1" ItemSpacing="8" LineSpacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
           <Button Command="{Binding RefreshCommand}" ToolTip.Tip="{l:T 'Recargar'}" IsVisible="{Binding ShowSearch}">
             <Path Classes="icon small" Data="{StaticResource IconSync}" />
           </Button>
@@ -210,7 +201,17 @@
               <TextBlock Text="{l:T 'Añadir juego'}" />
             </StackPanel>
           </Button>
-        </StackPanel>
+        </WrapPanel>
+        <Grid Grid.Row="1" Grid.ColumnSpan="2" ColumnDefinitions="*,Auto">
+          <TextBlock Classes="muted" Text="{Binding Summary}" IsVisible="{Binding ShowSearch}" VerticalAlignment="Center" />
+          <TextBlock Classes="muted" Text="{Binding Backlog.StatsText}" IsVisible="{Binding IsBacklogPage}" />
+          <TextBox Grid.Column="1" Width="220" Watermark="{l:T 'Buscar juego…'}" Text="{Binding SearchText}"
+                   IsVisible="{Binding ShowSearch}" VerticalContentAlignment="Center">
+            <TextBox.InnerLeftContent>
+              <Path Classes="icon small" Data="{StaticResource IconSearch}" Margin="10,0,0,0" Opacity="0.6" />
+            </TextBox.InnerLeftContent>
+          </TextBox>
+        </Grid>
       </Grid>
 
       <!-- Barra de progreso fina -->
