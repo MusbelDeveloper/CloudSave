@@ -596,8 +596,9 @@ public partial class MainWindowViewModel : ObservableObject
     {
         card ??= SelectedGame;
         if (card == null) return;
-        if (await _dialogs.ShowEditorAsync(new GameEditorViewModel(_games, _dialogs, card, _covers)))
-            await RefreshAsync();
+        if (!await _dialogs.ShowEditorAsync(new GameEditorViewModel(_games, _dialogs, card, _covers))) return;
+        card.Cover = null; // puede haber elegido otra portada: se vuelve a leer
+        await RefreshAsync();
     }
 
     // ---------------------------------------------------------------- Google Drive

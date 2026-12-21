@@ -655,7 +655,7 @@
 
         <!-- Ajustes -->
         <ScrollViewer Classes="page" IsVisible="{Binding IsSettingsPage}">
-          <StackPanel Margin="28,4,28,28" Spacing="14" MaxWidth="760" HorizontalAlignment="Left">
+          <StackPanel Margin="28,4,28,28" Spacing="14" MaxWidth="1000">
 
             <Border Classes="panel">
               <Grid ColumnDefinitions="*,Auto">
