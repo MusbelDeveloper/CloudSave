@@ -661,7 +661,7 @@
               <Grid ColumnDefinitions="*,Auto">
                 <StackPanel Spacing="4">
                   <TextBlock Classes="sectionTitle" Text="{l:T 'Apariencia'}" />
-                  <TextBlock Classes="muted" Text="{l:T 'Tema claro, oscuro o el mismo que el sistema.'}" />
+                  <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:T 'Es el mismo ajuste que el botón «Modo día / Modo noche». Con «Según el sistema» cambia solo.'}" />
                 </StackPanel>
                 <ComboBox Grid.Column="1" ItemsSource="{Binding ThemeOptions}" SelectedIndex="{Binding ThemeIndex}"
                           MinWidth="180" VerticalAlignment="Center" />

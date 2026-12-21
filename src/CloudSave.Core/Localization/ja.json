@@ -263,7 +263,7 @@
   "Última subida": "最終アップロード",
   "Añadido": "追加日",
   "Apariencia": "外観",
-  "Tema claro, oscuro o el mismo que el sistema.": "ライトテーマ、ダークテーマ、またはシステムと同じ。",
+  "Es el mismo ajuste que el botón «Modo día / Modo noche». Con «Según el sistema» cambia solo.": "「デイモード / ナイトモード」ボタンと同じ設定です。「システムと同じ」にすると自動で切り替わります。",
   "Idioma de CloudSave. Se aplica al volver a abrirlo.": "CloudSave の言語。次に開いたときに反映されます。",
   "Versiones nuevas": "新しいバージョン",
   "Al abrir CloudSave, mira en GitHub si hay una versión más nueva y te avisa. No descarga ni instala nada por su cuenta.": "CloudSave を開くと、GitHub で新しいバージョンを確認してお知らせします。自動でダウンロードやインストールはしません。",
