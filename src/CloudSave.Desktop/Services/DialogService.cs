@@ -135,7 +135,9 @@ public sealed class DialogService : IDialogService
     }
 
     private Window ActiveWindow() =>
-        owner.OwnedWindows.LastOrDefault(w => w.IsActive) ?? owner.OwnedWindows.LastOrDefault() ?? owner;
+        // Solo las visibles: la pregunta que se acaba de cerrar puede seguir un momento en la lista
+        owner.OwnedWindows.LastOrDefault(w => w.IsVisible && w.IsActive)
+        ?? owner.OwnedWindows.LastOrDefault(w => w.IsVisible) ?? owner;
 
     public async Task<int> ChooseAsync(string title, string message, params string[] options)
     {

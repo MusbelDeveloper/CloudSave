@@ -852,14 +852,14 @@
             <Border Classes="panel" BorderBrush="{StaticResource ErrorBrush}">
               <Grid ColumnDefinitions="*,Auto">
                 <StackPanel Spacing="4">
-                  <TextBlock Classes="sectionTitle" Text="{l:T 'Zona peligrosa'}" />
+                  <TextBlock Classes="sectionTitle" Text="{l:T 'Vaciar la lista de juegos'}" />
                   <TextBlock Classes="muted" TextWrapping="Wrap"
-                             Text="{l:T 'Borra todos los juegos de este equipo. Se te preguntará si quieres borrar también Google Drive.'}" />
+                             Text="{l:T 'Quita todos los juegos de la lista de CloudSave en este PC. No desinstala ningún juego ni borra sus partidas. Después podrás elegir si borras también las copias de Google Drive.'}" />
                 </StackPanel>
                 <Button Grid.Column="1" Classes="danger" Command="{Binding ResetAllCommand}" VerticalAlignment="Center" Margin="16,0,0,0">
                   <StackPanel Orientation="Horizontal" Spacing="8">
                     <Path Classes="icon small" Data="{StaticResource IconTrash}" />
-                    <TextBlock Text="{l:T 'Borrar todos los datos'}" />
+                    <TextBlock Text="{l:T 'Vaciar la lista'}" />
                   </StackPanel>
                 </Button>
               </Grid>
