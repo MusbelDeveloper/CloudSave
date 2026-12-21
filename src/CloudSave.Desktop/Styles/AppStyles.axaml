@@ -2,15 +2,18 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
   <!-- ================================================================ Iconos -->
+  <!-- Tamaño máximo y no fijo: con un tamaño fijo, los iconos anchos (flechas, nube, visto) se dibujan
+       pegados arriba en lugar de centrados -->
   <Style Selector="Path.icon">
-    <Setter Property="Width" Value="18" />
-    <Setter Property="Height" Value="18" />
+    <Setter Property="MaxWidth" Value="18" />
+    <Setter Property="MaxHeight" Value="18" />
     <Setter Property="Stretch" Value="Uniform" />
     <Setter Property="StrokeThickness" Value="2.5" />
     <Setter Property="StrokeLineCap" Value="Round" />
     <Setter Property="StrokeJoin" Value="Round" />
     <Setter Property="Stroke" Value="{DynamicResource SystemControlForegroundBaseHighBrush}" />
     <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
   </Style>
   <Style Selector="Button.accent Path.icon, Button.danger Path.icon">
     <Setter Property="Stroke" Value="White" />
@@ -19,16 +22,20 @@
     <Setter Property="Opacity" Value="0.4" />
   </Style>
   <Style Selector="Path.icon.small">
-    <Setter Property="Width" Value="14" />
-    <Setter Property="Height" Value="14" />
+    <Setter Property="MaxWidth" Value="14" />
+    <Setter Property="MaxHeight" Value="14" />
   </Style>
   <Style Selector="Path.icon.large">
-    <Setter Property="Width" Value="56" />
-    <Setter Property="Height" Value="56" />
+    <Setter Property="MaxWidth" Value="56" />
+    <Setter Property="MaxHeight" Value="56" />
     <Setter Property="StrokeThickness" Value="2" />
   </Style>
 
   <!-- ================================================================ Letras -->
+  <!-- La cursiva sobresale un poco de su hueco: sin esto se corta la última letra -->
+  <Style Selector="ListBox.nav :is(TextBlock), Button :is(TextBlock), TextBlock.sectionTitle, TextBlock.pageTitle, TextBlock.logoText">
+    <Setter Property="ClipToBounds" Value="False" />
+  </Style>
   <!-- Título de página: letras de grafiti, inclinadas, con una sombra de color detrás -->
   <Style Selector="TextBlock.pageTitle">
     <Setter Property="FontFamily" Value="{StaticResource TagFont}" />
@@ -153,14 +160,17 @@
     <Setter Property="Stroke" Value="{DynamicResource NavSelectedTextBrush}" />
   </Style>
   <Style Selector="ListBox.nav ListBoxItem Path.icon">
-    <Setter Property="Width" Value="20" />
-    <Setter Property="Height" Value="20" />
+    <Setter Property="MaxWidth" Value="20" />
+    <Setter Property="MaxHeight" Value="20" />
   </Style>
 
   <!-- ================================================================ Botones -->
   <!-- Contorno grueso y sombra dura: al pulsar, el botón «se aplasta» contra su sombra -->
   <Style Selector="Button">
     <Setter Property="CornerRadius" Value="6" />
+    <!-- Misma altura aunque solo lleven un icono bajo, como las flechas -->
+    <Setter Property="MinHeight" Value="35" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="Padding" Value="14,8" />
     <Setter Property="BorderThickness" Value="2.5" />
     <Setter Property="FontWeight" Value="Bold" />
@@ -430,8 +440,8 @@
   </Style>
   <Style Selector="Border.badge Path.icon">
     <Setter Property="Stroke" Value="White" />
-    <Setter Property="Width" Value="11" />
-    <Setter Property="Height" Value="11" />
+    <Setter Property="MaxWidth" Value="11" />
+    <Setter Property="MaxHeight" Value="11" />
     <Setter Property="StrokeThickness" Value="3" />
   </Style>
   <Style Selector="Border.badge.ok">
@@ -509,8 +519,8 @@
   </Style>
   <Style Selector="Border.orb Path.icon, ListBox.nav ListBoxItem Border.orb Path.icon, ListBox.nav ListBoxItem:selected Border.orb Path.icon">
     <Setter Property="Stroke" Value="{StaticResource InkBrush}" />
-    <Setter Property="Width" Value="14" />
-    <Setter Property="Height" Value="14" />
+    <Setter Property="MaxWidth" Value="14" />
+    <Setter Property="MaxHeight" Value="14" />
     <Setter Property="HorizontalAlignment" Value="Center" />
   </Style>
   <Style Selector="Border.orb.blue">
@@ -641,8 +651,8 @@
   </Style>
   <Style Selector="Path.icon.lcdIcon, Border.sidebar Path.icon.lcdIcon">
     <Setter Property="Stroke" Value="{DynamicResource LcdInkBrush}" />
-    <Setter Property="Width" Value="16" />
-    <Setter Property="Height" Value="16" />
+    <Setter Property="MaxWidth" Value="16" />
+    <Setter Property="MaxHeight" Value="16" />
   </Style>
   <!-- Cursor que parpadea, como en una pantalla de cristal líquido -->
   <Style Selector="TextBlock.cursor">
@@ -676,6 +686,7 @@
   </Style>
   <!-- Botones A y B de la tarjeta -->
   <Style Selector="Button.cardKey">
+    <Setter Property="MinHeight" Value="0" />
     <Setter Property="Width" Value="28" />
     <Setter Property="Height" Value="28" />
     <Setter Property="Padding" Value="0" />
