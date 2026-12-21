@@ -1071,18 +1071,23 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanEdit))]
     private async Task ResetAllAsync()
     {
-        if (!await _dialogs.ConfirmAsync(L.T("¿Borrar todos los datos?"),
-                L.T("Se borrará la lista de juegos de este equipo. Esta acción no se puede deshacer.")))
+        if (await _dialogs.ChooseAsync(L.T("¿Vaciar la lista de juegos?"),
+                L.T("CloudSave olvidará los juegos que has añadido en este PC y sus portadas. Los juegos seguirán instalados y sus partidas no se tocan.\n\nTendrás que volver a añadirlos para sincronizarlos."),
+                L.T("Cancelar"), L.T("Vaciar la lista")) != 1)
             return;
-        var alsoDrive = await _dialogs.ConfirmAsync(L.T("¿Borrar también Google Drive?"),
-            L.T("¿Quieres borrar también la carpeta de CloudSave en Google Drive, con todas las partidas subidas?"));
+        // Conservar es la opción principal (Intro); cerrar o Escape cancela todo
+        var choice = await _dialogs.ChooseAsync(L.T("¿Qué hago con las copias de Google Drive?"),
+            L.T("Puedes conservar en Google Drive las copias de tus partidas o borrarlas también. Si las borras, se eliminan para siempre y tus otros PCs dejarán de tenerlas."),
+            L.T("Cancelar"), L.T("Borrar copias"), L.T("Conservar copias"));
+        if (choice is not (1 or 2)) return;
+        var alsoDrive = choice == 1;
 
-        await RunAsync(L.T("Borrando datos…"), async () =>
+        await RunAsync(L.T("Vaciando la lista…"), async () =>
         {
             await _games.ResetAllAsync(alsoDrive);
             _status.Clear();
             await LoadGamesAsync();
-            _dialogs.Notify(L.T("Datos borrados"), alsoDrive ? L.T("También se ha borrado la carpeta de Drive.") : L.T("Drive no se ha tocado."));
+            _dialogs.Notify(L.T("Lista vaciada"), alsoDrive ? L.T("También se han borrado las copias de Google Drive.") : L.T("Las copias de Google Drive se conservan."));
         });
     }
 

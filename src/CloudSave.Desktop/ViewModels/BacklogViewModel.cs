@@ -113,7 +113,7 @@ public partial class BacklogViewModel : ObservableObject
     public ObservableCollection<BacklogEntryViewModel> Beaten { get; } = new();
 
     public bool HasActive => Active != null;
-    public bool IsEmpty => Backlog != null && Active == null && Queue.Count == 0;
+    public bool IsEmpty => Backlog != null && Active == null && Beaten.Count == 0;
     public bool HasQueue => Queue.Count > 0;
     public bool HasBeaten => Beaten.Count > 0;
     public bool AllDone => Backlog != null && Active == null && Beaten.Count > 0;
