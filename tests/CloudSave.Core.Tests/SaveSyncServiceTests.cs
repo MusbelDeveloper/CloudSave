@@ -423,4 +423,30 @@ public sealed class ChangeTrackerTests
         Assert.Equal(new long[] { 1 }, t.TakeDue(start.AddSeconds(110), quiet));
         Assert.Empty(t.TakeDue(start.AddSeconds(200), quiet));
     }
+
+    [Fact]
+    public void The_same_unsynced_stamp_is_only_reported_once()
+    {
+        var t = new ChangeTracker();
+        var now = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
+        var quiet = TimeSpan.FromSeconds(60);
+        var synced = 0;
+
+        // Conflicto sin resolver durante una hora: el sello sigue siendo distinto al sincronizado
+        for (var minute = 0; minute < 60; minute++, now = now.AddMinutes(1))
+        {
+            t.MarkStamp(1, "1:10:100", now);
+            synced += t.TakeDue(now, quiet).Count;
+        }
+        Assert.Equal(1, synced);
+
+        // Las partidas vuelven a cambiar: se intenta otra vez
+        t.MarkStamp(1, "1:12:200", now);
+        Assert.Single(t.TakeDue(now.AddMinutes(1), quiet));
+
+        // Se sincroniza (sin cambios) y más tarde vuelve un sello ya visto: cuenta de nuevo
+        t.MarkStamp(1, null, now);
+        t.MarkStamp(1, "1:12:200", now);
+        Assert.Single(t.TakeDue(now.AddMinutes(1), quiet));
+    }
 }

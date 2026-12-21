@@ -209,6 +209,7 @@ public sealed class FilteredSyncTests : IDisposable
 
             File.WriteAllText(card, "v2, más larga");
             Assert.True(a.Sync.HasLocalChanges(game));
+            Assert.NotNull(a.Sync.ChangedStamp(game));
 
             await a.Sync.SyncAsync(a.GameId, NoConflict);
             Assert.False(a.Sync.HasLocalChanges(game));

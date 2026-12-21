@@ -194,7 +194,16 @@ public sealed class SaveSyncService
     /// tamaños (SaveStamp), no el contenido: es lo bastante barato para hacerlo a menudo.
     /// null si nunca se ha sincronizado en este equipo o la carpeta no es de este sistema.
     /// </summary>
-    public bool? HasLocalChanges(Videogame game)
+    public bool? HasLocalChanges(Videogame game) => CompareStamps(game) is { } s ? s.Current != s.Synced : null;
+
+    /// <summary>
+    /// Sello de las partidas locales si han cambiado desde la última sincronización, o null si
+    /// no han cambiado (o no se sabe, ver <see cref="HasLocalChanges"/>).
+    /// </summary>
+    public string? ChangedStamp(Videogame game) =>
+        CompareStamps(game) is { } s && s.Current != s.Synced ? s.Current : null;
+
+    private (string Current, string Synced)? CompareStamps(Videogame game)
     {
         var state = _state.Get(game.Id);
         if (state?.Stamp == null || string.IsNullOrWhiteSpace(game.PathSave)) return null;
@@ -203,7 +212,7 @@ public sealed class SaveSyncService
         SaveFilter? filter;
         try { filter = SaveFilter.Parse(game.FileFilter); }
         catch (ArgumentException) { return null; }
-        return SaveStamp.Compute(path, filter) != state.Stamp;
+        return (SaveStamp.Compute(path, filter), state.Stamp);
     }
 
     /// <summary>Olvida el estado de sincronización (al borrar el juego).</summary>

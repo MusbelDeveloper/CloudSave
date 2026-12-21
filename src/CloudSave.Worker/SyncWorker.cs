@@ -106,7 +106,8 @@ public sealed class SyncWorker(
 
     /// <summary>
     /// Por si el vigilante no avisa (carpetas de red, límite de inotify…): si la fecha o el
-    /// tamaño de las partidas ha cambiado desde la última sincronización, se sincroniza.
+    /// tamaño de las partidas ha cambiado desde la última sincronización, se sincroniza. Una
+    /// sola vez por cambio: un conflicto sin resolver espera a la revisión periódica.
     /// </summary>
     private void CheckStamps(DateTime now)
     {
@@ -115,8 +116,7 @@ public sealed class SyncWorker(
             if (_changes.IsPending(game.Id)) continue;
             try
             {
-                if (sync.HasLocalChanges(game) == true)
-                    _changes.MarkChanged(game.Id, now);
+                _changes.MarkStamp(game.Id, sync.ChangedStamp(game), now);
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
         }
