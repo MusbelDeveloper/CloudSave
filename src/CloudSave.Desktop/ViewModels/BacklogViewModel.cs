@@ -180,8 +180,12 @@ public partial class BacklogViewModel : ObservableObject
         if (!force && DateTime.UtcNow - _playtimesReadUtc < TimeSpan.FromSeconds(30)) return;
         _playtimesReadUtc = DateTime.UtcNow;
         var catalog = _catalog();
-        _playtimes = await Task.Run(() => PlaytimeReader.ReadAll(catalog));
-        Rebuild();
+        var read = await Task.Run(() => PlaytimeReader.ReadAll(catalog));
+        // Sin cambios no se rehace la página: se vería un parpadeo cada minuto y al abrirla
+        var same = read.Count == _playtimes.Count &&
+                   read.All(p => _playtimes.TryGetValue(p.Key, out var old) && old == p.Value);
+        _playtimes = read;
+        if (force || !same) Rebuild();
     }
 
     private void Rebuild()
