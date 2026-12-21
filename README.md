@@ -51,9 +51,9 @@ chmod +x CloudSave-*.AppImage
 También puedes hacerlo desde el gestor de archivos (Propiedades → Permitir ejecutar como programa).
 Para que aparezca en el menú de aplicaciones, puedes usar [Gear Lever](https://flathub.org/apps/it.mijorus.gearlever).
 
-**macOS 11 o posterior:** descarga `CloudSave-…-macos-arm64.zip` (Apple Silicon) o
-`CloudSave-…-macos-x64.zip` (Intel), descomprímelo y mueve `CloudSave.app` a Aplicaciones. La primera vez,
-ábrelo con clic derecho → «Abrir»: la app aún no está firmada por Apple.
+**macOS 11 o posterior:** todavía no hay descarga. Puedes construir la app en un Mac con
+`packaging/macos/build-app.sh` ([cómo hacerlo](DESARROLLO.md)); la primera vez, ábrela con clic derecho →
+«Abrir», porque no está firmada por Apple.
 
 ## Primeros pasos
 
