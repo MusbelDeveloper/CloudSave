@@ -70,6 +70,13 @@
   <Style Selector="Border.sidebar Border.panel TextBlock.muted">
     <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
   </Style>
+  <!-- El botón día/noche tiene el fondo del tema, no el de la barra -->
+  <Style Selector="Border.sidebar Button.themeToggle TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}" />
+  </Style>
+  <Style Selector="Border.sidebar Button.themeToggle Path.icon">
+    <Setter Property="Stroke" Value="{DynamicResource SystemControlForegroundBaseHighBrush}" />
+  </Style>
   <Style Selector="Border.sidebar Button.accent TextBlock">
     <Setter Property="Foreground" Value="White" />
   </Style>
