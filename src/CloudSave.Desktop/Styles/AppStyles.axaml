@@ -270,6 +270,12 @@
     <Setter Property="BorderBrush" Value="{DynamicResource OutlineBrush}" />
   </Style>
 
+  <!-- La lista de sugerencias mide lo mismo que el campo. El tema se lo pide a la ventanita que la
+       contiene, pero en algunos escritorios (visto en KDE) acaba con el ancho de los nombres -->
+  <Style Selector="AutoCompleteBox /template/ Border#PART_SuggestionsContainer">
+    <Setter Property="MinWidth" Value="{Binding $parent[AutoCompleteBox].Bounds.Width}" />
+  </Style>
+
   <!-- ================================================================ Tarjetas -->
   <Style Selector="Border.panel">
     <Setter Property="Background" Value="{DynamicResource CardBrush}" />
