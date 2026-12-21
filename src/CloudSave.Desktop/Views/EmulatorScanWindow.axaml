@@ -15,6 +15,8 @@
       <TextBlock Classes="pageTitle" FontSize="20" Text="{l:T 'Juegos de emuladores'}" />
       <TextBlock Classes="muted" TextWrapping="Wrap"
                  Text="{l:T 'CloudSave busca las partidas de tus emuladores (de Super Nintendo a PS4). Cada juego se sincroniza por separado, aunque el emulador guarde todo en la misma carpeta.'}" />
+      <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap"
+                 Text="{l:T 'Antes de añadirlos, actualiza CloudSave en todos tus PCs: la 0.4.0 y las anteriores no distinguen los juegos de una misma carpeta y, al descargar, podrían sustituir las partidas de los demás.'}" />
       <Border Classes="banner" IsVisible="{Binding HasConfigError}" BorderBrush="{StaticResource WarnBrush}">
         <StackPanel Orientation="Horizontal" Spacing="10">
           <Path Classes="icon" Data="{StaticResource IconAlert}" Stroke="{StaticResource WarnBrush}" />

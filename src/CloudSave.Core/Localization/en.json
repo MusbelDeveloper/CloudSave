@@ -475,5 +475,6 @@
   "JUGANDO": "PLAYING",
   "SIN JUEGO PRINCIPAL": "NO MAIN GAME",
   "RELOJ": "CLOCK",
-  "Tarjeta de memoria: haz clic para cambiar de pantalla": "Memory card: click to change the screen"
+  "Tarjeta de memoria: haz clic para cambiar de pantalla": "Memory card: click to change the screen",
+  "Antes de añadirlos, actualiza CloudSave en todos tus PCs: la 0.4.0 y las anteriores no distinguen los juegos de una misma carpeta y, al descargar, podrían sustituir las partidas de los demás.": "Before adding them, update CloudSave on all your PCs: version 0.4.0 and earlier can't tell apart the games in a shared folder and, when downloading, could replace the other games' saves."
 }
