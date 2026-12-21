@@ -92,8 +92,8 @@ git push origin v1.0.0
 
 Al subir la etiqueta, GitHub pasa las pruebas, construye los paquetes con la versión de la etiqueta y
 crea la Release. Desde la pestaña Actions también se puede lanzar a mano («Run workflow») para
-construirlos sin publicar nada; solo así se construye también la app de macOS (Apple Silicon e Intel,
-firmada solo «ad hoc»), que aún no se publica en las Releases. Las claves se toman del secreto del repositorio `CLOUDSAVE_APPSETTINGS`
+construirlos sin publicar nada. La app de macOS (Apple Silicon e Intel, firmada solo «ad hoc») se añade a la
+Release después de publicarla, para que la espera de una máquina de macOS no bloquee las demás. Las claves se toman del secreto del repositorio `CLOUDSAVE_APPSETTINGS`
 (el contenido completo de `appsettings.json`).
 
 Para construir la AppImage en tu equipo: `packaging/linux/build-appimage.sh [versión]`; la app de macOS,
