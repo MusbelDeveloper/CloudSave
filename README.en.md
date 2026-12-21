@@ -52,9 +52,11 @@ chmod +x CloudSave-*.AppImage
 You can also do it from your file manager (Properties → Allow executing as a program). To have it in
 your applications menu, you can use [Gear Lever](https://flathub.org/apps/it.mijorus.gearlever).
 
-**macOS 11 or later:** there's no download yet. You can build the app on a Mac with
-`packaging/macos/build-app.sh` ([how to, in Spanish](DESARROLLO.md)); the first time, open it with
-right-click → “Open”, because it isn't signed by Apple.
+**macOS 11 or later:** download `CloudSave-…-macos-arm64.zip` (Apple Silicon) or
+`CloudSave-…-macos-x64.zip` (Intel), unzip it and move `CloudSave.app` to Applications. macOS will block it the
+first time, because it isn't signed by Apple: after trying to open it, go to System Settings → “Privacy &
+Security” → “Open Anyway” (on macOS 14 or earlier, right-click → “Open” works too). For a brand-new release,
+it may take a little longer to appear than the others.
 
 ## Getting started
 

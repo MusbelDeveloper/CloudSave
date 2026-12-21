@@ -29,7 +29,7 @@ detalles.
 
 - Acceso a la sesión de Google, a la clave de RetroAchievements o a otros datos guardados por CloudSave.
 - Archivos escritos o borrados fuera de la carpeta de partidas al restaurar una copia.
-- Problemas en el instalador, la AppImage o el proceso que construye las versiones.
+- Problemas en el instalador, la AppImage, la app de macOS o el proceso que construye las versiones.
 
 Que Windows avise de que el instalador no está firmado ya es conocido: no hace falta avisar.
 
@@ -63,6 +63,6 @@ details are disclosed.
 
 - Access to the Google session, the RetroAchievements key or other data stored by CloudSave.
 - Files written or deleted outside the save folder when restoring a copy.
-- Problems in the installer, the AppImage or the process that builds the releases.
+- Problems in the installer, the AppImage, the macOS app or the process that builds the releases.
 
 Windows warning that the installer isn't signed is already known: no need to report it.
